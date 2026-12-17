@@ -266,6 +266,48 @@
      <MSGNR>044</MSGNR>
      <TEXT>Das Wechselkursdatum darf nicht in der Zukunft liegen.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>045</MSGNR>
+     <TEXT>Bitte die Währungen der Kunden, Bestellungen und Positionen pflegen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>046</MSGNR>
+     <TEXT>Der Rabatt muss zwischen 0 und 100 Prozent liegen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>047</MSGNR>
+     <TEXT>Menge und Einzelpreis dürfen nicht negativ sein.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>048</MSGNR>
+     <TEXT>Der berechnete Betrag überschreitet die Feldgröße.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>049</MSGNR>
+     <TEXT>Bestelldaten konnten nicht vollständig gelesen werden.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>050</MSGNR>
+     <TEXT>Kunden-, Bestell- und Positionswährung müssen übereinstimmen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>051</MSGNR>
+     <TEXT>Die Beträge konnten noch nicht vollständig berechnet werden.</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

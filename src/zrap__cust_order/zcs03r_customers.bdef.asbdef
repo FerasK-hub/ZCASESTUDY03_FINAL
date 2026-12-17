@@ -26,7 +26,12 @@ etag master LocalLastChangedAt
   LastChangedAt;
 
   association _Contacts { create; with draft; }
-  association _Orders { create; with draft; }
+
+  association _Orders
+  {
+    create { default function GetDefaultsForOrders; }
+    with draft;
+  }
 
   draft action Edit;
   draft action Activate optimized;
@@ -41,6 +46,9 @@ etag master LocalLastChangedAt
 
     determination ( always ) calcSalesOnSave;
     validation ( always ) validateConversion;
+
+    determination ( always ) recalcHierarchyOnSave;
+    validation ( always ) validateHierarchy;
 
   }
 
@@ -73,9 +81,23 @@ etag master LocalLastChangedAt
     determine action checkRateDate
     executed on field ChangeRateDate affects field SalesVolumeTarget, field ChangeRateDate, messages;
 
+    determine action recalcOrders
+    executed on entity _Orders
+    affects field SalesVolume, field SalesVolumeTarget, field ChangeRateDate, messages;
+
   }
 
-  field ( readonly ) SalesVolumeTarget;
+  field ( readonly ) SalesVolume, SalesVolumeTarget;
+
+  determination recalcHierarchyOnSave on save { create; update; }
+  validation validateHierarchy on save { create; update; }
+
+  determine action ( authorization : update ) recalcOrders
+  {
+    determination ( always ) recalcHierarchyOnSave;
+    validation ( always ) validateHierarchy;
+  }
+
 
   determination calcSalesOnModify on modify
   {
@@ -199,6 +221,27 @@ etag master LocalLastChangedAt
 
   determination setOrderDefaults on modify { create; }
 
+  field ( readonly ) OrderTotal;
+  determination recalcOrderOnModify on modify { create; field Discount, Currency; }
+  determination recalcOrderOnSave on save { create; update; }
+
+  determine action ( authorization : update ) recalcItems
+  {
+    determination ( always ) recalcOrderOnSave;
+  }
+
+  side effects
+  {
+    field Discount affects field OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+    field Currency affects field OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+    determine action recalcItems executed on entity _Items
+    affects field OrderTotal, field _Customer.SalesVolume,
+        field _Customer.SalesVolumeTarget;
+  }
+
+
   mapping for zcs03_custorders
     {
       Customerid         = customerid;
@@ -238,6 +281,20 @@ etag master LocalLastChangedAt
 
   association _Customer abbreviation Customer { with draft; }
   association _Order { with draft; }
+
+  field ( readonly ) ItemTotal;
+  determination recalcItemOnModify on modify { create; field Quantity, Price, Currency; }
+
+  side effects
+  {
+    field Quantity affects field ItemTotal, field _Order.OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+    field Price affects field ItemTotal, field _Order.OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+    field Currency affects field ItemTotal, field _Order.OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+  }
+
   mapping for zcs03_orderitems
     {
       Customerid         = customerid;

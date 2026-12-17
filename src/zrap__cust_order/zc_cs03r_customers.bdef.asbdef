@@ -38,6 +38,10 @@ use etag
   use action checkTargetCurrency;
   use action checkRateDate;
 
+  use action recalcOrders;
+
+  use function GetDefaultsForOrders;
+
 
 }
 
@@ -50,6 +54,8 @@ use etag
 
   use association _CUSTOMER { with draft; }
   use association _ITEMS { create; with draft; }
+
+  use action recalcItems;
 
 }
 

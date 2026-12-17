@@ -1,9 +1,285 @@
+
+CLASS lcl_cs03_totals DEFINITION FINAL.
+  PUBLIC SECTION.
+    TYPES tt_customer_keys TYPE TABLE FOR READ IMPORT zcs03r_customers.
+    TYPES ts_customer_key TYPE STRUCTURE FOR READ IMPORT zcs03r_customers.
+    TYPES ts_customer TYPE STRUCTURE FOR READ RESULT zcs03r_customers.
+    TYPES tt_item_updates TYPE TABLE FOR UPDATE zcs03r_orderitems.
+    TYPES tt_order_updates TYPE TABLE FOR UPDATE zcs03r_custorders.
+
+    TYPES:
+      BEGIN OF ty_plan,
+        customer     TYPE ts_customer,
+        sales        TYPE zcs03_customers-sales_volume,
+        items        TYPE tt_item_updates,
+        orders       TYPE tt_order_updates,
+        error_number TYPE symsgno,
+      END OF ty_plan.
+
+    CLASS-METHODS build_plan
+      IMPORTING is_key         TYPE ts_customer_key
+      RETURNING VALUE(rs_plan) TYPE ty_plan.
+
+    CLASS-METHODS recalculate
+      IMPORTING it_keys TYPE tt_customer_keys.
+ENDCLASS.
+
+CLASS lcl_cs03_totals IMPLEMENTATION.
+  METHOD build_plan.
+    CONSTANTS lc_order_max TYPE decfloat34 VALUE '9999999999.99'.
+    CONSTANTS lc_sales_max TYPE decfloat34 VALUE '99999999.99'.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Currency CurrencyTarget ChangeRateDate SalesVolume SalesVolumeTarget )
+        WITH VALUE #( ( %tky = is_key-%tky ) )
+        RESULT DATA(lt_customers)
+        FAILED DATA(ls_customer_failed).
+
+    IF ls_customer_failed IS NOT INITIAL OR lt_customers IS INITIAL.
+      rs_plan-error_number = '049'.
+      RETURN.
+    ENDIF.
+    rs_plan-customer = lt_customers[ 1 ].
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers BY \_Orders
+        FIELDS ( OrderTotal Discount Currency )
+        WITH VALUE #( ( %tky = is_key-%tky ) )
+        RESULT DATA(lt_orders)
+        FAILED DATA(ls_order_failed).
+
+    IF ls_order_failed IS NOT INITIAL.
+      rs_plan-error_number = '049'.
+      RETURN.
+    ENDIF.
+
+    DATA lv_sales TYPE decfloat34.
+
+    LOOP AT lt_orders INTO DATA(ls_order).
+      IF rs_plan-customer-Currency IS INITIAL OR ls_order-Currency IS INITIAL.
+        rs_plan-error_number = '045'.
+        RETURN.
+      ENDIF.
+      IF ls_order-Currency <> rs_plan-customer-Currency.
+        rs_plan-error_number = '050'.
+        RETURN.
+      ENDIF.
+      IF ls_order-Discount < 0 OR ls_order-Discount > 100.
+        rs_plan-error_number = '046'.
+        RETURN.
+      ENDIF.
+
+      READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+        ENTITY zcs03r_custorders BY \_Items
+          FIELDS ( Quantity Price ItemTotal Currency )
+          WITH VALUE #( ( %tky = ls_order-%tky ) )
+          RESULT DATA(lt_items)
+          FAILED DATA(ls_item_failed).
+
+      IF ls_item_failed IS NOT INITIAL.
+        rs_plan-error_number = '049'.
+        RETURN.
+      ENDIF.
+
+      DATA lv_subtotal TYPE decfloat34.
+      CLEAR lv_subtotal.
+
+      LOOP AT lt_items INTO DATA(ls_item).
+        IF ls_item-Currency IS INITIAL.
+          rs_plan-error_number = '045'.
+          RETURN.
+        ENDIF.
+        IF ls_item-Currency <> ls_order-Currency.
+          rs_plan-error_number = '050'.
+          RETURN.
+        ENDIF.
+        IF ls_item-Quantity < 0 OR ls_item-Price < 0.
+          rs_plan-error_number = '047'.
+          RETURN.
+        ENDIF.
+
+        DATA(lv_item_total) = round(
+          val = CONV decfloat34( ls_item-Quantity )
+                * CONV decfloat34( ls_item-Price )
+          dec = 2 mode = cl_abap_math=>round_half_up ).
+
+        IF abs( lv_item_total ) > lc_order_max.
+          rs_plan-error_number = '048'.
+          RETURN.
+        ENDIF.
+
+        lv_subtotal += lv_item_total.
+
+        IF ls_item-ItemTotal <> lv_item_total.
+          APPEND VALUE #(
+            %tky = ls_item-%tky
+            ItemTotal = EXACT #( lv_item_total )
+          ) TO rs_plan-items.
+        ENDIF.
+      ENDLOOP.
+
+      " Rabatt ist ein Prozentsatz (0 bis 100).
+      DATA(lv_order_total) = round(
+        val = lv_subtotal * ( 1 - CONV decfloat34( ls_order-Discount ) / 100 )
+        dec = 2 mode = cl_abap_math=>round_half_up ).
+
+      IF abs( lv_order_total ) > lc_order_max.
+        rs_plan-error_number = '048'.
+        RETURN.
+      ENDIF.
+
+      IF ls_order-OrderTotal <> lv_order_total.
+        APPEND VALUE #(
+          %tky = ls_order-%tky
+          OrderTotal = EXACT #( lv_order_total )
+        ) TO rs_plan-orders.
+      ENDIF.
+
+      lv_sales += lv_order_total.
+    ENDLOOP.
+
+    IF abs( lv_sales ) > lc_sales_max.
+      rs_plan-error_number = '048'.
+      RETURN.
+    ENDIF.
+
+    rs_plan-sales = EXACT #( lv_sales ).
+  ENDMETHOD.
+
+  METHOD recalculate.
+    DATA(lt_keys) = it_keys.
+    SORT lt_keys BY %tky.
+    DELETE ADJACENT DUPLICATES FROM lt_keys COMPARING %tky.
+
+    LOOP AT lt_keys INTO DATA(ls_key).
+      DATA(ls_plan) = build_plan( ls_key ).
+      IF ls_plan-error_number IS NOT INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      IF ls_plan-items IS NOT INITIAL.
+        MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+          ENTITY zcs03r_orderitems
+            UPDATE FIELDS ( ItemTotal )
+            WITH ls_plan-items
+          FAILED DATA(ls_item_failed).
+        IF ls_item_failed IS NOT INITIAL.
+          CONTINUE.
+        ENDIF.
+      ENDIF.
+
+      IF ls_plan-orders IS NOT INITIAL.
+        MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+          ENTITY zcs03r_custorders
+            UPDATE FIELDS ( OrderTotal )
+            WITH ls_plan-orders
+          FAILED DATA(ls_order_failed).
+        IF ls_order_failed IS NOT INITIAL.
+          CONTINUE.
+        ENDIF.
+      ENDIF.
+
+      IF ls_plan-sales <> ls_plan-customer-SalesVolume.
+        " Quell- und Zielumsatz im selben Schritt aktualisieren,
+        " unabhaengig von der Reihenfolge der Save-Determinations.
+        DATA(ls_conversion) = zcl_cs03_currency=>convert(
+          iv_amount = ls_plan-sales
+          iv_source = ls_plan-customer-Currency
+          iv_target = ls_plan-customer-CurrencyTarget
+          iv_date   = ls_plan-customer-ChangeRateDate ).
+
+        MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+          ENTITY zcs03r_customers
+            UPDATE FIELDS ( SalesVolume SalesVolumeTarget ChangeRateDate )
+            WITH VALUE #(
+              ( %tky = ls_plan-customer-%tky
+                SalesVolume       = ls_plan-sales
+                SalesVolumeTarget = ls_conversion-amount
+                ChangeRateDate    = ls_conversion-rate_date ) ).
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+
+
+CLASS lhc_zcs03r_orderitems DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS recalcItemOnModify FOR DETERMINE ON MODIFY
+       keys FOR zcs03r_orderitems~recalcItemOnModify.
+
+ENDCLASS.
+
+CLASS lhc_zcs03r_orderitems IMPLEMENTATION.
+
+  METHOD recalcItemOnModify.
+
+    " Einzelposition sofort berechnen, auch wenn der restliche Entwurf
+    " noch nicht vollständig ist. Die Hierarchievalidierung prüft beim Save.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_orderitems
+        FIELDS ( Quantity Price ItemTotal )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_items).
+
+    DATA lt_updates TYPE TABLE FOR UPDATE zcs03r_orderitems.
+    LOOP AT lt_items INTO DATA(ls_item).
+      DATA lv_total TYPE zcs03_orderitems-item_total.
+      CLEAR lv_total.
+      IF ls_item-Quantity >= 0 AND ls_item-Price >= 0.
+        DATA(lv_amount) = round(
+          val = CONV decfloat34( ls_item-Quantity ) * CONV decfloat34( ls_item-Price )
+          dec = 2 mode = cl_abap_math=>round_half_up ).
+        IF abs( lv_amount ) <= CONV decfloat34( '9999999999.99' ).
+          lv_total = EXACT #( lv_amount ).
+        ENDIF.
+      ENDIF.
+      IF ls_item-ItemTotal <> lv_total.
+        APPEND VALUE #( %tky = ls_item-%tky ItemTotal = lv_total ) TO lt_updates.
+      ENDIF.
+    ENDLOOP.
+
+    IF lt_updates IS NOT INITIAL.
+      MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+        ENTITY zcs03r_orderitems
+          UPDATE FIELDS ( ItemTotal )
+          WITH lt_updates.
+    ENDIF.
+
+    " Bei neuen Entwuerfen die tatsaechliche Kompositionskette verwenden.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_orderitems BY \_Order
+        FIELDS ( Customerid Orderid )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_orders).
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders BY \_Customer
+        FIELDS ( Customerid )
+        WITH CORRESPONDING #( lt_orders )
+        RESULT DATA(lt_customers).
+
+    lcl_cs03_totals=>recalculate( CORRESPONDING #( lt_customers ) ).
+
+
+  ENDMETHOD.
+
+ENDCLASS.
+
+
 CLASS lhc_zcs03r_custorders DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
   PRIVATE SECTION.
 
     METHODS setOrderDefaults FOR DETERMINE ON MODIFY
        keys FOR zcs03r_custorders~setOrderDefaults.
+    METHODS recalcOrderOnModify FOR DETERMINE ON MODIFY
+       keys FOR zcs03r_custorders~recalcOrderOnModify.
+
+    METHODS recalcOrderOnSave FOR DETERMINE ON SAVE
+       keys FOR zcs03r_custorders~recalcOrderOnSave.
 
 ENDCLASS.
 
@@ -31,6 +307,26 @@ CLASS lhc_zcs03r_custorders IMPLEMENTATION.
           Status = COND #( WHEN ls_order-Status IS INITIAL
                            THEN lv_status ELSE ls_order-Status ) ) ).
 
+  ENDMETHOD.
+
+  METHOD recalcOrderOnModify.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders BY \_Customer
+        FIELDS ( Customerid )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    lcl_cs03_totals=>recalculate( CORRESPONDING #( lt_customers ) ).
+  ENDMETHOD.
+
+  METHOD recalcOrderOnSave.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders BY \_Customer
+        FIELDS ( Customerid )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    lcl_cs03_totals=>recalculate( CORRESPONDING #( lt_customers ) ).
   ENDMETHOD.
 
 ENDCLASS.
@@ -69,6 +365,7 @@ CLASS lhc_zcs03r_customers DEFINITION
   INHERITING FROM cl_abap_behavior_handler.
 
   PRIVATE SECTION.
+
     METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
       keys REQUEST requested_authorizations
       FOR zcs03r_customers RESULT result.
@@ -94,14 +391,41 @@ CLASS lhc_zcs03r_customers DEFINITION
 
     METHODS validateConversion FOR VALIDATE ON SAVE
       IMPORTING keys FOR zcs03r_customers~validateConversion.
+    METHODS recalcHierarchyOnSave FOR DETERMINE ON SAVE
+       keys FOR zcs03r_customers~recalcHierarchyOnSave.
+
+    METHODS validateHierarchy FOR VALIDATE ON SAVE
+       keys FOR zcs03r_customers~validateHierarchy.
+    METHODS GetDefaultsForOrders FOR READ
+       keys FOR FUNCTION zcs03r_customers~GetDefaultsForOrders RESULT result.
 
     METHODS completeSales
       IMPORTING it_keys TYPE tt_sales_keys.
 
 
+
 ENDCLASS.
 
 CLASS lhc_zcs03r_customers IMPLEMENTATION.
+
+  METHOD GetDefaultsForOrders.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Currency )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
+
+    result = VALUE #(
+      FOR ls_customer IN lt_customers
+      ( %tky             = ls_customer-%tky
+        %param-OrderDate = lv_today
+        %param-Currency  = ls_customer-Currency )
+    ).
+
+  ENDMETHOD.
 
   METHOD get_instance_authorizations.
     " Vorlaeufige Testfreigabe fuer die Fallstudie, noch keine fachliche
@@ -362,6 +686,42 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
           v1 = CONV #( ls_customer-Currency )
           v2 = CONV #( ls_customer-CurrencyTarget ) )
       ) TO reported-zcs03r_customers.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD recalcHierarchyOnSave.
+    lcl_cs03_totals=>recalculate( CORRESPONDING #( keys ) ).
+  ENDMETHOD.
+
+  METHOD validateHierarchy.
+    LOOP AT keys INTO DATA(ls_key).
+      APPEND VALUE #(
+        %tky = ls_key-%tky
+        %state_area = 'ORDER_TOTALS'
+      ) TO reported-zcs03r_customers.
+
+      DATA(ls_plan) = lcl_cs03_totals=>build_plan(
+        CORRESPONDING #( ls_key ) ).
+
+      IF ls_plan-error_number IS INITIAL
+         AND ( ls_plan-items IS NOT INITIAL
+               OR ls_plan-orders IS NOT INITIAL
+               OR ls_plan-customer-SalesVolume <> ls_plan-sales ).
+        ls_plan-error_number = '051'.
+      ENDIF.
+
+      IF ls_plan-error_number IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %state_area = 'ORDER_TOTALS'
+          %msg = new_message(
+            id = 'ZCS03_IMPLOG'
+            number = ls_plan-error_number
+            severity = if_abap_behv_message=>severity-error )
+        ) TO reported-zcs03r_customers.
+      ENDIF.
     ENDLOOP.
   ENDMETHOD.
 
