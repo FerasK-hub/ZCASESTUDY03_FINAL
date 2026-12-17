@@ -3,6 +3,7 @@ strict ( 2 );
 extensible;
 use draft;
 use side effects;
+
 define behavior for ZC_CS03R_CONTACTS alias ZcCs03rContacts
 extensible
 {
@@ -29,6 +30,14 @@ use etag
 
   use association _CONTACTS { create; with draft; }
   use association _ORDERS { create; with draft; }
+
+  use action checkEmail;
+
+  use action checkSalesAmount;
+  use action checkSourceCurrency;
+  use action checkTargetCurrency;
+  use action checkRateDate;
+
 
 }
 

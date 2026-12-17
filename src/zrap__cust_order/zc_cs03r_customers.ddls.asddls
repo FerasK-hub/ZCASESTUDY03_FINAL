@@ -119,11 +119,25 @@ define root view entity ZC_CS03R_CUSTOMERS
         label: 'CURRENCY',
         quickInfo: 'CURRENCY'
       }
+      @Consumption.valueHelpDefinition: [{
+      entity: {
+      name: 'ZCS03VH_CURRENCY',
+      element: 'Currency'
+      },
+      useForValidation: true
+      }]
       Currency,
       @EndUserText: {
         label: 'CURRENCY_TARGET',
         quickInfo: 'CURRENCY_TARGET'
       }
+      @Consumption.valueHelpDefinition: [{
+      entity: {
+      name: 'ZCS03VH_CURRENCY',
+      element: 'Currency'
+      },
+      useForValidation: true
+      }]
       CurrencyTarget,
       @EndUserText: {
         label: 'LANGUAGE',

@@ -230,6 +230,42 @@
      <MSGNR>038</MSGNR>
      <TEXT>PLZ-Dienst nicht erreichbar. Bitte später erneut versuchen.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>039</MSGNR>
+     <TEXT>Bitte eine Ausgangswährung auswählen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>040</MSGNR>
+     <TEXT>Umrechnung unterstützt EUR, USD, GBP und CHF.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>041</MSGNR>
+     <TEXT>Kein gültiger EZB-Kurs für &amp;1 nach &amp;2 abrufbar.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>042</MSGNR>
+     <TEXT>Zielbetrag liegt außerhalb des erlaubten Betragsbereichs.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>043</MSGNR>
+     <TEXT>Umrechnung nicht aktuell. Bitte erneut berechnen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>044</MSGNR>
+     <TEXT>Das Wechselkursdatum darf nicht in der Zukunft liegen.</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

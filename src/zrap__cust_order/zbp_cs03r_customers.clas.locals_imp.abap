@@ -44,6 +44,24 @@ CLASS lhc_zcs03r_customers DEFINITION
 
     METHODS validatepostcode FOR VALIDATE ON SAVE
        keys FOR zcs03r_customers~validatepostcode.
+    METHODS validateemail FOR VALIDATE ON SAVE
+       keys FOR zcs03r_customers~validateemail.
+
+    TYPES tt_sales_keys TYPE TABLE FOR READ IMPORT zcs03r_customers.
+
+    METHODS calcSalesOnModify FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR zcs03r_customers~calcSalesOnModify.
+
+    METHODS calcSalesOnSave FOR DETERMINE ON SAVE
+      IMPORTING keys FOR zcs03r_customers~calcSalesOnSave.
+
+    METHODS validateConversion FOR VALIDATE ON SAVE
+      IMPORTING keys FOR zcs03r_customers~validateConversion.
+
+    METHODS completeSales
+      IMPORTING it_keys TYPE tt_sales_keys.
+
+
 ENDCLASS.
 
 CLASS lhc_zcs03r_customers IMPLEMENTATION.
@@ -172,6 +190,141 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
             v1 = ls_customer-Postcode )
         ) TO reported-zcs03r_customers.
       ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD validateEmail.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Email )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+
+      APPEND VALUE #(
+        %tky        = ls_customer-%tky
+        %state_area = 'VALIDATE_EMAIL'
+      ) TO reported-zcs03r_customers.
+
+      IF ls_customer-Email IS INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      IF zcl_cs03_customiz=>is_valid_email(
+           CONV string( ls_customer-Email )
+         ) = abap_false.
+
+        APPEND VALUE #(
+          %tky = ls_customer-%tky
+        ) TO failed-zcs03r_customers.
+
+        APPEND VALUE #(
+          %tky           = ls_customer-%tky
+          %state_area    = 'VALIDATE_EMAIL'
+          %element-Email = if_abap_behv=>mk-on
+          %msg           = new_message(
+            id       = 'ZCS03_IMPLOG'
+            number   = '014'
+            severity = if_abap_behv_message=>severity-error
+            v1       = CONV #( ls_customer-Email )
+          )
+        ) TO reported-zcs03r_customers.
+
+      ENDIF.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+
+  METHOD calcSalesOnModify.
+    completeSales( CORRESPONDING #( keys ) ).
+  ENDMETHOD.
+
+  METHOD calcSalesOnSave.
+    completeSales( CORRESPONDING #( keys ) ).
+  ENDMETHOD.
+
+  METHOD completeSales.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( SalesVolume Currency CurrencyTarget ChangeRateDate SalesVolumeTarget )
+        WITH CORRESPONDING #( it_keys )
+        RESULT DATA(lt_customers).
+
+    DATA lt_updates TYPE TABLE FOR UPDATE zcs03r_customers.
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      DATA(ls_conversion) = zcl_cs03_currency=>convert(
+        iv_amount = ls_customer-SalesVolume
+        iv_source = ls_customer-Currency
+        iv_target = ls_customer-CurrencyTarget
+        iv_date   = ls_customer-ChangeRateDate ).
+
+      IF ls_customer-SalesVolumeTarget <> ls_conversion-amount
+         OR ls_customer-ChangeRateDate <> ls_conversion-rate_date.
+        APPEND VALUE #(
+          %tky = ls_customer-%tky
+          SalesVolumeTarget = ls_conversion-amount
+          ChangeRateDate = ls_conversion-rate_date
+        ) TO lt_updates.
+      ENDIF.
+    ENDLOOP.
+
+    IF lt_updates IS NOT INITIAL.
+      MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+        ENTITY zcs03r_customers
+          UPDATE FIELDS ( SalesVolumeTarget ChangeRateDate )
+          WITH lt_updates.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD validateConversion.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( SalesVolume Currency CurrencyTarget ChangeRateDate SalesVolumeTarget )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      APPEND VALUE #(
+        %tky = ls_customer-%tky
+        %state_area = 'CONVERT_SALES'
+      ) TO reported-zcs03r_customers.
+
+      DATA(ls_conversion) = zcl_cs03_currency=>convert(
+        iv_amount = ls_customer-SalesVolume
+        iv_source = ls_customer-Currency
+        iv_target = ls_customer-CurrencyTarget
+        iv_date   = ls_customer-ChangeRateDate ).
+
+      IF ls_conversion-ok = abap_true.
+        IF ls_customer-SalesVolumeTarget = ls_conversion-amount
+           AND ls_customer-ChangeRateDate = ls_conversion-rate_date.
+          CONTINUE.
+        ENDIF.
+        ls_conversion-error_number = '043'.
+      ENDIF.
+
+      APPEND VALUE #( %tky = ls_customer-%tky )
+        TO failed-zcs03r_customers.
+
+      APPEND VALUE #(
+        %tky = ls_customer-%tky
+        %state_area = 'CONVERT_SALES'
+        %element-Currency = if_abap_behv=>mk-on
+        %element-CurrencyTarget = if_abap_behv=>mk-on
+        %element-ChangeRateDate = if_abap_behv=>mk-on
+        %msg = new_message(
+          id = 'ZCS03_IMPLOG'
+          number = ls_conversion-error_number
+          severity = if_abap_behv_message=>severity-error
+          v1 = CONV #( ls_customer-Currency )
+          v2 = CONV #( ls_customer-CurrencyTarget ) )
+      ) TO reported-zcs03r_customers.
     ENDLOOP.
   ENDMETHOD.
 
