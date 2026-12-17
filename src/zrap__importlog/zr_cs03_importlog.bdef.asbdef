@@ -1,0 +1,60 @@
+managed implementation in class ZBP_R_CS03_IMPORTLOG unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for ZR_CS03_IMPORTLOG alias ZrCs03Importlog
+persistent table ZCS03_IMPORTLOG
+extensible
+draft table ZCS03_IMPRTLOG_D
+etag master LocalLastChangedAt
+lock master total etag LastChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   RunUUID,
+   EntryNo;
+
+  field ( readonly )
+   RapCreatedBy,
+   RapCreatedAt,
+   LocalLastChangedBy,
+   LocalLastChangedAt,
+   LastChangedAt;
+
+  field ( readonly : update )
+   RunUUID,
+   EntryNo;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for ZCS03_IMPORTLOG corresponding extensible
+  {
+    RunUUID = RUN_UUID;
+    EntryNo = ENTRY_NO;
+    SourceRow = SOURCE_ROW;
+    Severity = SEVERITY;
+    FieldName = FIELD_NAME;
+    Company = COMPANY;
+    ErrorText = ERROR_TEXT;
+    RawLine = RAW_LINE;
+    CreatedAt = CREATED_AT;
+    CreatedBy = CREATED_BY;
+    SourceTable = SOURCE_TABLE;
+    Status = STATUS;
+    RapCreatedBy = RAP_CREATED_BY;
+    RapCreatedAt = RAP_CREATED_AT;
+    LocalLastChangedBy = LOCAL_LAST_CHANGED_BY;
+    LocalLastChangedAt = LOCAL_LAST_CHANGED_AT;
+    LastChangedAt = LAST_CHANGED_AT;
+  }
+
+}

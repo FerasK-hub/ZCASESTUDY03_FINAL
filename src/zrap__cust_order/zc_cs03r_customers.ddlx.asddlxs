@@ -4,327 +4,164 @@
 @UI.headerInfo.title.type: #STANDARD
 @UI.headerInfo.title.value: 'Customerid'
 @UI.headerInfo.description.type: #STANDARD
-@UI.headerInfo.description.value: 'Customerid'
+@UI.headerInfo.description.value: 'Company'
 annotate view ZC_CS03R_CUSTOMERS with
 {
-  @UI.facet: [ {
-    label: 'Allgemeine Informationen',
-    id: 'GeneralInfo',
-    purpose: #STANDARD,
-    position: 10 ,
-    type: #IDENTIFICATION_REFERENCE
-  },
-  {
-    label: 'Zusätzliche Kontakte',
-    id: 'Items',
-    purpose: #STANDARD,
-    position: 11 ,
-    type: #LINEITEM_REFERENCE,
-    targetElement: '_Contacts'
-  },
-  {
-    label: 'Bestellungen',
-    id: 'Items2',
-    purpose: #STANDARD,
-    position: 12 ,
-    type: #LINEITEM_REFERENCE,
-    targetElement: '_Orders'
-  } ]
-  @UI.identification: [ {
-    position: 10
-  }
+  @UI.facet: [
+    { id: 'GeneralInfo', label: 'Stammdaten', purpose: #STANDARD, position: 10, type: #COLLECTION },
+    { id: 'CustomerProfile', label: 'Kundenprofil', purpose: #STANDARD, position: 10, type: #FIELDGROUP_REFERENCE, parentId: 'GeneralInfo', targetQualifier: 'CustomerProfile' },
+    { id: 'Address', label: 'Adresse', purpose: #STANDARD, position: 20, type: #FIELDGROUP_REFERENCE, parentId: 'GeneralInfo', targetQualifier: 'Address' },
+    { id: 'Communication', label: 'Kommunikation', purpose: #STANDARD, position: 30, type: #FIELDGROUP_REFERENCE, parentId: 'GeneralInfo', targetQualifier: 'Communication' },
+    { id: 'Financials', label: 'Umsatz und Währungen', purpose: #STANDARD, position: 20, type: #FIELDGROUP_REFERENCE, targetQualifier: 'Financials' },
+    { id: 'OtherInfo', label: 'Weitere Angaben', purpose: #STANDARD, position: 30, type: #COLLECTION },
+    { id: 'WebAccess', label: 'Webzugang', purpose: #STANDARD, position: 10, type: #FIELDGROUP_REFERENCE, parentId: 'OtherInfo', targetQualifier: 'WebAccess' },
+    { id: 'Notes', label: 'Bemerkungen', purpose: #STANDARD, position: 20, type: #FIELDGROUP_REFERENCE, parentId: 'OtherInfo', targetQualifier: 'Notes' },
+    { id: 'Administration', label: 'Verwaltung', purpose: #STANDARD, position: 40, type: #FIELDGROUP_REFERENCE, targetQualifier: 'Administration' },
+    { id: 'Items', label: 'Zusätzliche Kontakte', purpose: #STANDARD, position: 50, type: #LINEITEM_REFERENCE, targetElement: '_Contacts' },
+    { id: 'Items2', label: 'Bestellungen', purpose: #STANDARD, position: 60, type: #LINEITEM_REFERENCE, targetElement: '_Orders' }
   ]
-  @UI.lineItem: [ {
-    position: 10
-  }]
-  @UI.selectionField: [ {
-    position: 10
-  } ]
   @EndUserText.label: 'Kundennummer'
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ]
+  @UI.lineItem: [ { position: 10, label: 'Kundennummer' } ]
+  @UI.selectionField: [ { position: 10 } ]
   Customerid;
 
-  @EndUserText.label: 'Anrede'
-  @UI.identification: [ {
-    position: 20 ,
-    label: 'Anrede'
-  } ]
-  Salutation;
-
-  @EndUserText.label: 'Nachname'
-  @UI.identification: [ {
-    position: 30 ,
-    label: 'Nachname'
-  } ]
-  LastName;
-  @EndUserText.label: 'Vorname'
-  @UI.identification: [ {
-    position: 40 ,
-    label: 'Vorname'
-  } ]
-  FirstName;
-
   @EndUserText.label: 'Firmenname'
-  @UI.identification: [ {
-    position: 50 ,
-    label: 'Firmenname'
-  } ]
-  @UI.lineItem: [ {
-    position: 50 ,
-    label: 'Firmenname'
-  } ]
-  @UI.selectionField: [ {
-    position: 50
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 20, label: 'Firmenname' } ]
+  @UI.lineItem: [ { position: 50, label: 'Firmenname' } ]
+  @UI.selectionField: [ { position: 50 } ]
   Company;
 
+  @EndUserText.label: 'Anrede'
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 30, label: 'Anrede' } ]
+  Salutation;
+
+  @EndUserText.label: 'Vorname'
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 40, label: 'Vorname' } ]
+  FirstName;
+
+  @EndUserText.label: 'Nachname'
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 50, label: 'Nachname' } ]
+  LastName;
+
+  @EndUserText.label: 'Kundensperre'
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 60, label: 'Kundensperre' } ]
+  @UI.lineItem: [ { position: 100, label: 'Kundensperre' } ]
+  AccLock;
+
   @EndUserText.label: 'Straße und Hausnummer'
-  @UI.identification: [ {
-    position: 60 ,
-    label: 'Straße und Hausnummer'
-  } ]
-  @UI.lineItem: [ {
-    position: 60 ,
-    label: 'Straße und Hausnummer'
-  } ]
-  @UI.selectionField: [ {
-   position: 60
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Address', position: 10, label: 'Straße und Hausnummer' } ]
+  @UI.lineItem: [ { position: 60, label: 'Straße und Hausnummer' } ]
   Street;
 
+  @EndUserText.label: 'Postleitzahl'
+  @UI.fieldGroup: [ { qualifier: 'Address', position: 20, label: 'Postleitzahl' } ]
+  @UI.lineItem: [ { position: 90, label: 'Postleitzahl' } ]
+  @UI.selectionField: [ { position: 90 } ]
+  Postcode;
+
   @EndUserText.label: 'Ort'
-  @UI.identification: [ {
-    position: 70 ,
-    label: 'Ort'
-  } ]
-  @UI.lineItem: [ {
-    position: 70 ,
-    label: 'Ort'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Address', position: 30, label: 'Ort' } ]
+  @UI.lineItem: [ { position: 70, label: 'Ort' } ]
+  @UI.selectionField: [ { position: 70 } ]
   City;
 
   @EndUserText.label: 'Land'
-  @UI.identification: [ {
-    position: 80 ,
-    label: 'Land'
-  } ]
-  @UI.lineItem: [ {
-    position: 80 ,
-    label: 'Land'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Address', position: 40, label: 'Land' } ]
+  @UI.lineItem: [ { position: 80, label: 'Land' } ]
   Country;
-  @EndUserText.label: 'Postleitzahl'
-  @UI.identification: [ {
-    position: 90 ,
-    label: 'Postleitzahl'
-  } ]
-  @UI.lineItem: [ {
-    position: 90 ,
-    label: 'Postleitzahl'
-  } ]
-  @UI.selectionField: [ {
-    position: 31
-  } ]
-  Postcode;
-
-  @EndUserText.label: 'Kundensperre'
-  @UI.identification: [ {
-    position: 100 ,
-    label: 'Kundensperre'
-  } ]
-  AccLock;
-  @EndUserText.label: 'Letzte Datenpflege am'
-  @UI.identification: [ {
-    position: 110 ,
-    label: 'Letzte Datenpflege am'
-  } ]
-  @UI.lineItem: [ {
-    position: 110 ,
-    label: 'Letzte Datenpflege am'
-  } ]
-  LastDate;
-
-  @EndUserText.label: 'Gesamtumsatz'
-  @UI.identification: [ {
-    position: 120 ,
-    label: 'Gesamtumsatz'
-  } ]
-  @UI.lineItem: [ {
-    position: 120 ,
-    label: 'Gesamtumsatz'
-  } ]
-  SalesVolume;
-  @EndUserText.label: 'Umsatz in Zielwährung'
-  @UI.identification: [ {
-    position: 130 ,
-    label: 'Umsatz in Zielwährung'
-  } ]
-  @UI.lineItem: [ {
-    position: 130 ,
-    label: 'Umsatz in Zielwährung'
-  } ]
-  SalesVolumeTarget;
-
-
-  @EndUserText.label: 'Zielwährung'
-  @UI.identification: [ {
-    position: 125,
-    label: 'Zielwährung'
-  } ]
-  CurrencyTarget;
-
-  @EndUserText.label: 'Wechselkursdatum'
-  @UI.identification: [ {
-    position: 140 ,
-    label: 'Wechselkursdatum'
-  } ]
-  @UI.lineItem: [ {
-    position: 140 ,
-    label: 'Wechselkursdatum'
-  } ]
-  ChangeRateDate;
-
-  @EndUserText.label: 'Faxnummer'
-  @UI.identification: [ {
-    position: 150 ,
-    label: 'Faxnummer'
-  } ]
-  @UI.lineItem: [ {
-    position: 150 ,
-    label: 'Faxnummer'
-  } ]
-  Fax;
 
   @EndUserText.label: 'Telefonnummer'
-  @UI.identification: [ {
-    position: 160 ,
-    label: 'Telefonnummer'
-  } ]
-  @UI.lineItem: [ {
-    position: 160 ,
-    label: 'Telefonnummer'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 10, label: 'Telefonnummer' } ]
+  @UI.lineItem: [ { position: 160, label: 'Telefonnummer' } ]
   Phone;
 
+  @EndUserText.label: 'Faxnummer'
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 20, label: 'Faxnummer' } ]
+  @UI.lineItem: [ { position: 150, label: 'Faxnummer' } ]
+  Fax;
+
   @EndUserText.label: 'E-Mail-Adresse'
-  @UI.identification: [ {
-    position: 170 ,
-    label: 'E-Mail-Adresse'
-  } ]
-  @UI.lineItem: [ {
-    position: 170 ,
-    label: 'E-Mail-Adresse'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 30, label: 'E-Mail-Adresse' } ]
+  @UI.lineItem: [ { position: 91, label: 'E-Mail-Adresse' } ]
   Email;
+
   @EndUserText.label: 'Internetadresse'
-  @UI.identification: [{
-    position: 180,
-    label: 'Internetadresse',
-    type: #WITH_URL,
-    url: 'Url'
-  }]
-  @UI.lineItem: [{
-    position: 180,
-    label: 'Webseite',
-    type: #WITH_URL,
-    url: 'Url'
-  }]
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 40, label: 'Internetadresse' } ]
+  @UI.lineItem: [ { position: 180, label: 'Internetadresse' } ]
   Url;
 
   @EndUserText.label: 'Sprache'
-  @UI.identification: [ {
-    position: 190 ,
-    label: 'Sprache'
-  } ]
-  @UI.lineItem: [ {
-    position: 190 ,
-    label: 'Sprache'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 50, label: 'Sprache' } ]
+  @UI.lineItem: [ { position: 190, label: 'Sprache' } ]
   Language;
 
+  @EndUserText.label: 'Ausgangswährung'
+  @UI.fieldGroup: [ { qualifier: 'Financials', position: 10, label: 'Ausgangswährung' } ]
+  Currency;
+
+  @EndUserText.label: 'Gesamtumsatz'
+  @UI.fieldGroup: [ { qualifier: 'Financials', position: 20, label: 'Gesamtumsatz' } ]
+  @UI.lineItem: [ { position: 120, label: 'Gesamtumsatz' } ]
+  SalesVolume;
+
+  @EndUserText.label: 'Zielwährung'
+  @UI.fieldGroup: [ { qualifier: 'Financials', position: 30, label: 'Zielwährung' } ]
+  CurrencyTarget;
+
+  @EndUserText.label: 'Umsatz in Zielwährung'
+  @UI.fieldGroup: [ { qualifier: 'Financials', position: 40, label: 'Umsatz in Zielwährung' } ]
+  @UI.lineItem: [ { position: 130, label: 'Umsatz in Zielwährung' } ]
+  SalesVolumeTarget;
+
+  @EndUserText.label: 'Wechselkursdatum'
+  @UI.fieldGroup: [ { qualifier: 'Financials', position: 50, label: 'Wechselkursdatum' } ]
+  @UI.lineItem: [ { position: 140, label: 'Wechselkursdatum' } ]
+  ChangeRateDate;
+
   @EndUserText.label: 'Web-Benutzername'
-  @UI.identification: [ {
-    position: 200 ,
-    label: 'Web-Benutzername'
-  } ]
-  @UI.lineItem: [ {
-    position: 200 ,
-    label: 'Web-Benutzername'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'WebAccess', position: 10, label: 'Web-Benutzername' } ]
+  @UI.lineItem: [ { position: 200, label: 'Web-Benutzername' } ]
   Weblogin;
 
   @EndUserText.label: 'Web-Passwort'
-  @UI.identification: [ {
-    position: 210 ,
-    label: 'Web-Passwort'
-  } ]
-  @UI.lineItem: [ {
-    position: 210 ,
-    label: 'Web-Passwort'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'WebAccess', position: 20, label: 'Web-Passwort' } ]
+  @UI.lineItem: [ { position: 210, label: 'Web-Passwort' } ]
   Webpw;
 
   @EndUserText.label: 'Bemerkungen'
-  @UI.identification: [ {
-    position: 220 ,
-    label: 'Bemerkungen'
-  } ]
-  @UI.lineItem: [ {
-    position: 220 ,
-    label: 'Bemerkungen'
-  } ]
+  @UI.fieldGroup: [ { qualifier: 'Notes', position: 10, label: 'Bemerkungen' } ]
+  @UI.lineItem: [ { position: 92, label: 'Bemerkungen' } ]
   Memo;
 
-  @UI.identification: [ {
-    position: 230
-  } ]
-  @UI.lineItem: [ {
-   position: 230
-  } ]
+  @EndUserText.label: 'Letzte Datenpflege am'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 10, label: 'Letzte Datenpflege am' } ]
+  @UI.lineItem: [ { position: 110, label: 'Letzte Datenpflege am' } ]
+  LastDate;
+
   @EndUserText.label: 'Angelegt von'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 20, label: 'Angelegt von' } ]
+  @UI.lineItem: [ { position: 230, label: 'Angelegt von' } ]
   CreatedBy;
 
-  @UI.identification: [ {
-    position: 240
-  } ]
-  @UI.lineItem: [ {
-    position: 240
-  } ]
   @EndUserText.label: 'Angelegt am'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 30, label: 'Angelegt am' } ]
+  @UI.lineItem: [ { position: 240, label: 'Angelegt am' } ]
   CreatedAt;
 
-  @UI.identification: [ {
-    position: 250
-  } ]
-  @UI.lineItem: [ {
-    position: 250
-  } ]
   @EndUserText.label: 'Zuletzt geändert von'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 40, label: 'Zuletzt geändert von' } ]
+  @UI.lineItem: [ { position: 250, label: 'Zuletzt geändert von' } ]
   LocalLastChangedBy;
-  @UI.identification: [ {
-   position: 260
-  } ]
-  @UI.lineItem: [ {
-    position: 260
-  } ]
+
   @EndUserText.label: 'Zuletzt geändert am'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 50, label: 'Zuletzt geändert am' } ]
+  @UI.lineItem: [ { position: 260, label: 'Zuletzt geändert am' } ]
   LocalLastChangedAt;
 
-  @UI.identification: [ {
-    position: 270
-  } ]
-  @UI.lineItem: [ {
-    position: 270
-  } ]
   @EndUserText.label: 'Letzte Gesamtänderung am'
+  @UI.fieldGroup: [ { qualifier: 'Administration', position: 60, label: 'Letzte Gesamtänderung am' } ]
+  @UI.lineItem: [ { position: 270, label: 'Letzte Gesamtänderung am' } ]
   LastChangedAt;
 
-  @EndUserText.label: 'Ausgangswährung'
-  @UI.identification: [{
-    position: 115,
-    label: 'Ausgangswährung'
-  }]
-  Currency;
-
-
- 
 }

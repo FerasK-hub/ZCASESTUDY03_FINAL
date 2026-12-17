@@ -212,6 +212,24 @@
      <MSGNR>034</MSGNR>
      <TEXT>Positionsnummern für Kunde &amp;1, Bestellung &amp;2 sind ausgeschöpft.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>036</MSGNR>
+     <TEXT>Ungültige PLZ &amp;1 oder Ort konnte nicht eindeutig zugeordnet werden.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>037</MSGNR>
+     <TEXT>PLZ &amp;1: Bitte einen passenden Ort aus der Wertehilfe auswählen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>038</MSGNR>
+     <TEXT>PLZ-Dienst nicht erreichbar. Bitte später erneut versuchen.</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

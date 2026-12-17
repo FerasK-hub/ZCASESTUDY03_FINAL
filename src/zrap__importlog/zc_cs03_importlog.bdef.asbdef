@@ -1,0 +1,20 @@
+projection implementation in class ZBP_C_CS03_IMPORTLOG unique;
+strict ( 2 );
+extensible;
+use draft;
+use side effects;
+define behavior for ZC_CS03_IMPORTLOG alias ZcCs03Importlog
+extensible
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+
+}

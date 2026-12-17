@@ -1,180 +1,191 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-@Endusertext: {
-  Label: 'Kunden mit Kontakten und Bestellungen'
+@EndUserText: {
+  label: 'Kunden mit Kontakten und Bestellungen'
 }
-@Objectmodel: {
-  Supportedcapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
+@ObjectModel: {
+  supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
 @AccessControl.authorizationCheck: #MANDATORY
 define root view entity ZC_CS03R_CUSTOMERS
-  provider contract TRANSACTIONAL_QUERY
+  provider contract transactional_query
   as projection on ZCS03R_CUSTOMERS
-  association [1..1] to ZCS03R_CUSTOMERS as _BaseEntity on $projection.CUSTOMERID = _BaseEntity.CUSTOMERID
+  association [1..1] to ZCS03R_CUSTOMERS as _BaseEntity on $projection.Customerid = _BaseEntity.Customerid
 {
-  @Endusertext: {
-    Label: 'Kunde', 
-    Quickinfo: 'Datenelement Kunde'
-  }
+      @EndUserText: {
+        label: 'Kunde',
+        quickInfo: 'Datenelement Kunde'
+      }
   key Customerid,
-  @Endusertext: {
-    Label: 'SALUTATION', 
-    Quickinfo: 'SALUTATION'
-  }
-  Salutation,
-  @Endusertext: {
-    Label: 'Last Name', 
-    Quickinfo: 'LAST_NAME'
-  }
-  LastName,
-  @Endusertext: {
-    Label: 'FIRST NAME', 
-    Quickinfo: 'First Name'
-  }
-  FirstName,
-  @Endusertext: {
-    Label: 'COMPANY', 
-    Quickinfo: 'COMPANY'
-  }
-  Company,
-  @Endusertext: {
-    Label: 'STREET', 
-    Quickinfo: 'STREET'
-  }
-  Street,
-  @Endusertext: {
-    Label: 'CITY', 
-    Quickinfo: 'CITY'
-  }
-  City,
-  Country,
-  @Endusertext: {
-    Label: 'Postal Code', 
-    Quickinfo: 'Flight Reference Scenario: Postal Code'
-  }
-  Postcode,
-  @Endusertext: {
-    Label: '', 
-    Quickinfo: 'ACC_LOCK'
-  }
-  AccLock,
-  @Endusertext: {
-    Label: 'LAST_DATE', 
-    Quickinfo: 'LAST_DATE'
-  }
-  LastDate,
-  @Endusertext: {
-    Label: 'SALES_VOLUME', 
-    Quickinfo: 'SALES_VOLUME'
-  }
-  @Semantics: {
-    Amount.Currencycode: 'Currency'
-  }
-  SalesVolume,
-  @Endusertext: {
-    Label: 'Total sale target', 
-    Quickinfo: 'Total sale target'
-  }
-  @Semantics: {
-    Amount.Currencycode: 'CurrencyTarget'
-  }
-  SalesVolumeTarget,
-  @Endusertext: {
-    Label: 'CHANGE_RATE_DATE', 
-    Quickinfo: 'CHANGE_RATE_DATE'
-  }
-  ChangeRateDate,
-  @Endusertext: {
-    Label: 'FAX', 
-    Quickinfo: 'FAX'
-  }
-  Fax,
-  @Endusertext: {
-    Label: 'PHONE Number', 
-    Quickinfo: 'PHONE Number'
-  }
-  Phone,
-  @Endusertext: {
-    Label: 'EMAIL Adress', 
-    Quickinfo: 'EMAIL Adress'
-  }
-  Email,
-  @Endusertext: {
-    Label: 'URL Adresse', 
-    Quickinfo: 'URL Adresse'
-  }
-  Url,
-  @Endusertext: {
-    Label: 'CURRENCY', 
-    Quickinfo: 'CURRENCY'
-  }
-  Currency,
-  @Endusertext: {
-    Label: 'CURRENCY_TARGET', 
-    Quickinfo: 'CURRENCY_TARGET'
-  }
-  CurrencyTarget,
-  @Endusertext: {
-    Label: 'LANGUAGE', 
-    Quickinfo: 'LANGUAGE'
-  }
-  Language,
-  @Endusertext: {
-    Label: 'Weblogin for Cust', 
-    Quickinfo: 'Weblogin for Customer'
-  }
-  Weblogin,
-  @Endusertext: {
-    Label: 'Webpassword', 
-    Quickinfo: 'Webpassword'
-  }
-  Webpw,
-  @Endusertext: {
-    Label: 'all information', 
-    Quickinfo: 'All Information'
-  }
-  Memo,
-  @Endusertext: {
-    Label: 'Angelegt von', 
-    Quickinfo: 'Angelegt von Benutzer'
-  }
-  @Semantics: {
-    User.Createdby: true
-  }
-  CreatedBy,
-  @Endusertext: {
-    Label: 'Angelegt am', 
-    Quickinfo: 'Anlegedatum/-uhrzeit'
-  }
-  @Semantics: {
-    Systemdatetime.Createdat: true
-  }
-  CreatedAt,
-  @Endusertext: {
-    Label: 'Geändert von (lokal)', 
-    Quickinfo: 'Letzte Änderung der lokalen Instanz durch Benutzer'
-  }
-  @Semantics: {
-    User.Localinstancelastchangedby: true
-  }
-  LocalLastChangedBy,
-  @Endusertext: {
-    Label: 'Geändert am (lokal)', 
-    Quickinfo: 'Datum und Uhrzeit der letzten Änderung der lokalen Instanz'
-  }
-  @Semantics: {
-    Systemdatetime.Localinstancelastchangedat: true
-  }
-  LocalLastChangedAt,
-  @Endusertext: {
-    Label: 'Geändert am', 
-    Quickinfo: 'Datum und Uhrzeit der letzten Änderung'
-  }
-  @Semantics: {
-    Systemdatetime.Lastchangedat: true
-  }
-  LastChangedAt,
-  _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
-  _Orders : redirected to composition child ZC_CS03R_CUSTORDERS,
-  _BaseEntity
+      @EndUserText: {
+        label: 'SALUTATION',
+        quickInfo: 'SALUTATION'
+      }
+      Salutation,
+      @EndUserText: {
+        label: 'Last Name',
+        quickInfo: 'LAST_NAME'
+      }
+      LastName,
+      @EndUserText: {
+        label: 'FIRST NAME',
+        quickInfo: 'First Name'
+      }
+      FirstName,
+      @EndUserText: {
+        label: 'COMPANY',
+        quickInfo: 'COMPANY'
+      }
+      Company,
+      @EndUserText: {
+        label: 'STREET',
+        quickInfo: 'STREET'
+      }
+      Street,
+      @EndUserText: {
+        label: 'CITY',
+        quickInfo: 'CITY'
+      }
+      City,
+      Country,
+      @EndUserText: {
+        label: 'Postal Code',
+        quickInfo: 'Flight Reference Scenario: Postal Code'
+      }
+      @Consumption.valueHelpDefinition: [{
+      entity: {
+      name: 'ZCS03VH_POSTCODE',
+      element: 'Postcode'
+      },
+      additionalBinding: [
+      { localElement: 'Country', element: 'Country', usage: #RESULT },
+      { localElement: 'City', element: 'City', usage: #RESULT }
+      ],
+      useForValidation: true
+      }]
+      Postcode,
+      @EndUserText: {
+        label: '',
+        quickInfo: 'ACC_LOCK'
+      }
+      AccLock,
+      @EndUserText: {
+        label: 'LAST_DATE',
+        quickInfo: 'LAST_DATE'
+      }
+      LastDate,
+      @EndUserText: {
+        label: 'SALES_VOLUME',
+        quickInfo: 'SALES_VOLUME'
+      }
+      @Semantics: {
+        amount.currencyCode: 'Currency'
+      }
+      SalesVolume,
+      @EndUserText: {
+        label: 'Total sale target',
+        quickInfo: 'Total sale target'
+      }
+      @Semantics: {
+        amount.currencyCode: 'CurrencyTarget'
+      }
+      SalesVolumeTarget,
+      @EndUserText: {
+        label: 'CHANGE_RATE_DATE',
+        quickInfo: 'CHANGE_RATE_DATE'
+      }
+      ChangeRateDate,
+      @EndUserText: {
+        label: 'FAX',
+        quickInfo: 'FAX'
+      }
+      Fax,
+      @EndUserText: {
+        label: 'PHONE Number',
+        quickInfo: 'PHONE Number'
+      }
+      Phone,
+      @EndUserText: {
+        label: 'EMAIL Adress',
+        quickInfo: 'EMAIL Adress'
+      }
+      Email,
+      @EndUserText: {
+        label: 'URL Adresse',
+        quickInfo: 'URL Adresse'
+      }
+      Url,
+      @EndUserText: {
+        label: 'CURRENCY',
+        quickInfo: 'CURRENCY'
+      }
+      Currency,
+      @EndUserText: {
+        label: 'CURRENCY_TARGET',
+        quickInfo: 'CURRENCY_TARGET'
+      }
+      CurrencyTarget,
+      @EndUserText: {
+        label: 'LANGUAGE',
+        quickInfo: 'LANGUAGE'
+      }
+      Language,
+      @EndUserText: {
+        label: 'Weblogin for Cust',
+        quickInfo: 'Weblogin for Customer'
+      }
+      Weblogin,
+      @EndUserText: {
+        label: 'Webpassword',
+        quickInfo: 'Webpassword'
+      }
+      Webpw,
+      @EndUserText: {
+        label: 'all information',
+        quickInfo: 'All Information'
+      }
+      Memo,
+      @EndUserText: {
+        label: 'Angelegt von',
+        quickInfo: 'Angelegt von Benutzer'
+      }
+      @Semantics: {
+        user.createdBy: true
+      }
+      CreatedBy,
+      @EndUserText: {
+        label: 'Angelegt am',
+        quickInfo: 'Anlegedatum/-uhrzeit'
+      }
+      @Semantics: {
+        systemDateTime.createdAt: true
+      }
+      CreatedAt,
+      @EndUserText: {
+        label: 'Geändert von (lokal)',
+        quickInfo: 'Letzte Änderung der lokalen Instanz durch Benutzer'
+      }
+      @Semantics: {
+        user.localInstanceLastChangedBy: true
+      }
+      LocalLastChangedBy,
+      @EndUserText: {
+        label: 'Geändert am (lokal)',
+        quickInfo: 'Datum und Uhrzeit der letzten Änderung der lokalen Instanz'
+      }
+      @Semantics: {
+        systemDateTime.localInstanceLastChangedAt: true
+      }
+      LocalLastChangedAt,
+      @EndUserText: {
+        label: 'Geändert am',
+        quickInfo: 'Datum und Uhrzeit der letzten Änderung'
+      }
+      @Semantics: {
+        systemDateTime.lastChangedAt: true
+      }
+      LastChangedAt,
+      _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
+      _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
+      _BaseEntity
 }

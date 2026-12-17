@@ -627,6 +627,9 @@ CLASS zcl_cs03_import IMPLEMENTATION.
   METHOD build_log_rows.
     DATA lv_entry_no TYPE i.
     DATA(lv_created_at) = utclong_current( ).
+    DATA lv_rap_timestamp TYPE timestampl.
+    GET TIME STAMP FIELD lv_rap_timestamp.
+    DATA(lv_rap_user) = cl_abap_context_info=>get_user_technical_name( ).
 
     LOOP AT it_issues INTO DATA(ls_issue).
       lv_entry_no += 1.
@@ -646,6 +649,11 @@ CLASS zcl_cs03_import IMPLEMENTATION.
       APPEND VALUE #(
         run_uuid = iv_run_uuid entry_no = lv_entry_no
         created_at = lv_created_at created_by = sy-uname
+        rap_created_at = lv_rap_timestamp
+        rap_created_by = lv_rap_user
+        local_last_changed_at = lv_rap_timestamp
+        local_last_changed_by = lv_rap_user
+        last_changed_at = lv_rap_timestamp
         source_table = 'ZTL_00_CASESTUDY'
         source_row = ls_issue-source_row
         severity = ls_issue-severity status = 'O'

@@ -1,0 +1,182 @@
+@Metadata.layer: #CORE
+@UI.headerInfo.title.type: #STANDARD
+@UI.headerInfo.title.value: 'RunUUID'
+@UI.headerInfo.description.type: #STANDARD
+@UI.headerInfo.description.value: 'RunUUID'
+annotate view ZC_CS03_IMPORTLOG with
+{
+  @UI.facet: [ {
+    label: 'Allgemeine Informationen', 
+    id: 'GeneralInfo', 
+    purpose: #STANDARD, 
+    position: 10 , 
+    type: #IDENTIFICATION_REFERENCE
+  } ]
+ 
+
+  RunUUID;
+  
+  @EndUserText.label: 'EntryNo'
+  @UI.identification: [ {
+    position: 20 , 
+    label: 'EntryNo'
+  } ]
+  @UI.lineItem: [ {
+    position: 20 , 
+    label: 'EntryNo'
+  } ]
+  EntryNo;
+  
+  @EndUserText.label: 'SourceRow'
+  @UI.identification: [ {
+    position: 30 , 
+    label: 'SourceRow'
+  } ]
+  @UI.lineItem: [ {
+    position: 30 , 
+    label: 'SourceRow'
+  } ]
+  SourceRow;
+  
+  @EndUserText.label: 'Severity'
+  @UI.identification: [ {
+    position: 40 , 
+    label: 'Severity'
+  } ]
+  @UI.lineItem: [ {
+    position: 40 , 
+    label: 'Severity'
+  } ]
+  Severity;
+  
+  @EndUserText.label: 'FieldName'
+  @UI.identification: [ {
+    position: 50 , 
+    label: 'FieldName'
+  } ]
+  @UI.lineItem: [ {
+    position: 50 , 
+    label: 'FieldName'
+  } ]
+  FieldName;
+  
+  @EndUserText.label: 'Company'
+  @UI.identification: [ {
+    position: 60 , 
+    label: 'Company'
+  } ]
+  @UI.lineItem: [ {
+    position: 60 , 
+    label: 'Company'
+  } ]
+  @UI.selectionField: [ {
+    position: 60 
+  } ]
+  Company;
+  
+  @EndUserText.label: 'ErrorText'
+  @UI.identification: [ {
+    position: 70 , 
+    label: 'ErrorText'
+  } ]
+  @UI.lineItem: [ {
+    position: 70 , 
+    label: 'ErrorText'
+  } ]
+  ErrorText;
+  
+  @EndUserText.label: 'RawLine'
+  @UI.identification: [ {
+    position: 80 , 
+    label: 'RawLine'
+  } ]
+  @UI.lineItem: [ {
+    position: 80 , 
+    label: 'RawLine'
+  } ]
+  RawLine;
+  
+  @EndUserText.label: 'CreatedAt'
+  @UI.identification: [ {
+    position: 90 , 
+    label: 'CreatedAt'
+  } ]
+  @UI.lineItem: [ {
+    position: 90 , 
+    label: 'CreatedAt'
+  } ]
+  CreatedAt;
+  
+  @EndUserText.label: 'CreatedBy'
+  @UI.identification: [ {
+    position: 100 , 
+    label: 'CreatedBy'
+  } ]
+  @UI.lineItem: [ {
+    position: 100 , 
+    label: 'CreatedBy'
+  } ]
+  CreatedBy;
+  
+  @EndUserText.label: 'SourceTable'
+  @UI.identification: [ {
+    position: 110 , 
+    label: 'SourceTable'
+  } ]
+  @UI.lineItem: [ {
+    position: 110 , 
+    label: 'SourceTable'
+  } ]
+  SourceTable;
+  
+  @EndUserText.label: 'Status'
+  @UI.identification: [ {
+    position: 120 , 
+    label: 'Status'
+  } ]
+  @UI.lineItem: [ {
+    position: 120 , 
+    label: 'Status'
+  } ]
+  Status;
+  
+  @UI.identification: [ {
+    position: 130 
+  } ]
+  @UI.lineItem: [ {
+    position: 130 
+  } ]
+  RapCreatedBy;
+  
+  @UI.identification: [ {
+    position: 140 
+  } ]
+  @UI.lineItem: [ {
+    position: 140 
+  } ]
+  RapCreatedAt;
+  
+  @UI.identification: [ {
+    position: 150 
+  } ]
+  @UI.lineItem: [ {
+    position: 150 
+  } ]
+  LocalLastChangedBy;
+  
+  @UI.identification: [ {
+    position: 160 
+  } ]
+  @UI.lineItem: [ {
+    position: 160 
+  } ]
+  LocalLastChangedAt;
+  
+  @UI.identification: [ {
+    position: 170 
+  } ]
+  @UI.lineItem: [ {
+    position: 170 
+  } ]
+  LastChangedAt;
+}

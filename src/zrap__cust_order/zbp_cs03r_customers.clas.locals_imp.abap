@@ -39,6 +39,11 @@ CLASS lhc_zcs03r_customers DEFINITION
     METHODS get_global_authorizations FOR GLOBAL AUTHORIZATION
       REQUEST requested_authorizations
       FOR zcs03r_customers RESULT result.
+    METHODS setpostcodeonsave FOR DETERMINE ON SAVE
+       keys FOR zcs03r_customers~setpostcodeonsave.
+
+    METHODS validatepostcode FOR VALIDATE ON SAVE
+       keys FOR zcs03r_customers~validatepostcode.
 ENDCLASS.
 
 CLASS lhc_zcs03r_customers IMPLEMENTATION.
@@ -70,6 +75,106 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       result-%create = if_abap_behv=>auth-allowed.
     ENDIF.
   ENDMETHOD.
+
+  METHOD setPostcodeOnSave.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Postcode Country City )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    DATA lt_updates TYPE TABLE FOR UPDATE zcs03r_customers.
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      IF ls_customer-Postcode IS INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      TRY.
+          DATA(lt_locations) = zcl_cs03_postcode_query=>get_localities(
+            CONV string( ls_customer-Postcode ) ).
+
+          DATA ls_location TYPE zcs03vh_postcode.
+          CLEAR ls_location.
+          IF lines( lt_locations ) = 1.
+            ls_location = lt_locations[ 1 ].
+          ELSE.
+            " Bei mehreren Orten den tatsaechlich ausgewaehlten Ort erhalten.
+            READ TABLE lt_locations INTO ls_location
+              WITH KEY City = ls_customer-City.
+          ENDIF.
+
+          IF ls_location IS NOT INITIAL
+             AND ( ls_customer-City <> ls_location-City
+                   OR ls_customer-Country <> ls_location-Country ).
+            APPEND VALUE #(
+              %tky    = ls_customer-%tky
+              City    = ls_location-City
+              Country = ls_location-Country
+            ) TO lt_updates.
+          ENDIF.
+        CATCH cx_rap_query_provider.
+          " Die zugehoerige Validierung meldet den API-Fehler und verhindert Save.
+      ENDTRY.
+    ENDLOOP.
+
+    IF lt_updates IS NOT INITIAL.
+      MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+        ENTITY zcs03r_customers
+          UPDATE FIELDS ( City Country )
+          WITH lt_updates.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD validatePostcode.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Postcode Country City )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      APPEND VALUE #( %tky = ls_customer-%tky
+                      %state_area = 'VALIDATE_POSTCODE' )
+        TO reported-zcs03r_customers.
+
+      IF ls_customer-Postcode IS INITIAL.
+        CONTINUE.
+      ENDIF.
+
+      DATA lv_msgno TYPE symsgno.
+      CLEAR lv_msgno.
+      TRY.
+          DATA(lt_locations) = zcl_cs03_postcode_query=>get_localities(
+            CONV string( ls_customer-Postcode ) ).
+          IF lt_locations IS INITIAL.
+            lv_msgno = '036'.
+          ELSEIF NOT line_exists( lt_locations[
+               City = ls_customer-City Country = ls_customer-Country ] ).
+            lv_msgno = '037'.
+          ENDIF.
+        CATCH cx_rap_query_provider.
+          lv_msgno = '038'.
+      ENDTRY.
+
+      IF lv_msgno IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_customer-%tky )
+          TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_customer-%tky
+          %state_area = 'VALIDATE_POSTCODE'
+          %element-Postcode = if_abap_behv=>mk-on
+          %element-City = if_abap_behv=>mk-on
+          %msg = new_message(
+            id = 'ZCS03_IMPLOG'
+            number = lv_msgno
+            severity = if_abap_behv_message=>severity-error
+            v1 = ls_customer-Postcode )
+        ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
 
 ENDCLASS.
 
