@@ -1,182 +1,94 @@
 @Metadata.layer: #CORE
+
 @UI.headerInfo.title.type: #STANDARD
-@UI.headerInfo.title.value: 'RunUUID'
+@UI.headerInfo.title.value: 'EntryNo'
 @UI.headerInfo.description.type: #STANDARD
-@UI.headerInfo.description.value: 'RunUUID'
+@UI.headerInfo.description.value: 'FieldName'
+
 annotate view ZC_CS03_IMPORTLOG with
 {
-  @UI.facet: [ {
-    label: 'Allgemeine Informationen', 
-    id: 'GeneralInfo', 
-    purpose: #STANDARD, 
-    position: 10 , 
+  @UI.facet: [{
+    label: 'Allgemeine Informationen',
+    id: 'GeneralInfo',
+    purpose: #STANDARD,
+    position: 10,
     type: #IDENTIFICATION_REFERENCE
-  } ]
- 
-
+  }]
   RunUUID;
-  
-  @EndUserText.label: 'EntryNo'
-  @UI.identification: [ {
-    position: 20 , 
-    label: 'EntryNo'
-  } ]
-  @UI.lineItem: [ {
-    position: 20 , 
-    label: 'EntryNo'
-  } ]
+
+  @EndUserText.label: 'Eintragsnummer'
+  @UI.identification: [{ position: 20, label: 'Eintragsnummer' }]
+  @UI.lineItem: [{ position: 20, label: 'Eintragsnummer' }]
   EntryNo;
-  
-  @EndUserText.label: 'SourceRow'
-  @UI.identification: [ {
-    position: 30 , 
-    label: 'SourceRow'
-  } ]
-  @UI.lineItem: [ {
-    position: 30 , 
-    label: 'SourceRow'
-  } ]
+
+  @EndUserText.label: 'Quellzeile'
+  @UI.identification: [{ position: 30, label: 'Quellzeile' }]
+  @UI.lineItem: [{ position: 30, label: 'Quellzeile' }]
   SourceRow;
-  
-  @EndUserText.label: 'Severity'
-  @UI.identification: [ {
-    position: 40 , 
-    label: 'Severity'
-  } ]
-  @UI.lineItem: [ {
-    position: 40 , 
-    label: 'Severity'
-  } ]
+
+  @EndUserText.label: 'Schweregrad'
+  @UI.identification: [{ position: 40, label: 'Schweregrad' }]
+  @UI.lineItem: [{ position: 40, label: 'Schweregrad' }]
   Severity;
-  
-  @EndUserText.label: 'FieldName'
-  @UI.identification: [ {
-    position: 50 , 
-    label: 'FieldName'
-  } ]
-  @UI.lineItem: [ {
-    position: 50 , 
-    label: 'FieldName'
-  } ]
+
+  @EndUserText.label: 'Betroffenes Feld'
+  @UI.identification: [{ position: 50, label: 'Betroffenes Feld' }]
+  @UI.lineItem: [{ position: 50, label: 'Betroffenes Feld' }]
   FieldName;
-  
-  @EndUserText.label: 'Company'
-  @UI.identification: [ {
-    position: 60 , 
-    label: 'Company'
-  } ]
-  @UI.lineItem: [ {
-    position: 60 , 
-    label: 'Company'
-  } ]
-  @UI.selectionField: [ {
-    position: 60 
-  } ]
+
+  @EndUserText.label: 'Firmenname'
+  @UI.identification: [{ position: 60, label: 'Firmenname' }]
+  @UI.lineItem: [{ position: 60, label: 'Firmenname' }]
+  @UI.selectionField: [{ position: 60 }]
   Company;
-  
-  @EndUserText.label: 'ErrorText'
-  @UI.identification: [ {
-    position: 70 , 
-    label: 'ErrorText'
-  } ]
-  @UI.lineItem: [ {
-    position: 70 , 
-    label: 'ErrorText'
-  } ]
+
+  @EndUserText.label: 'Fehlerbeschreibung'
+  @UI.identification: [{ position: 70, label: 'Fehlerbeschreibung' }]
+  @UI.lineItem: [{ position: 70, label: 'Fehlerbeschreibung' }]
   ErrorText;
-  
-  @EndUserText.label: 'RawLine'
-  @UI.identification: [ {
-    position: 80 , 
-    label: 'RawLine'
-  } ]
-  @UI.lineItem: [ {
-    position: 80 , 
-    label: 'RawLine'
-  } ]
+
+  @EndUserText.label: 'Originaldatensatz'
+  @UI.identification: [{ position: 80, label: 'Originaldatensatz' }]
+  @UI.lineItem: [{ position: 80, label: 'Originaldatensatz' }]
   RawLine;
-  
-  @EndUserText.label: 'CreatedAt'
-  @UI.identification: [ {
-    position: 90 , 
-    label: 'CreatedAt'
-  } ]
-  @UI.lineItem: [ {
-    position: 90 , 
-    label: 'CreatedAt'
-  } ]
+
+  @EndUserText.label: 'Erstellt am'
+  @UI.identification: [{ position: 90, label: 'Erstellt am' }]
+  @UI.lineItem: [{ position: 90, label: 'Erstellt am' }]
   CreatedAt;
-  
-  @EndUserText.label: 'CreatedBy'
-  @UI.identification: [ {
-    position: 100 , 
-    label: 'CreatedBy'
-  } ]
-  @UI.lineItem: [ {
-    position: 100 , 
-    label: 'CreatedBy'
-  } ]
+
+  @EndUserText.label: 'Erstellt von'
+  @UI.identification: [{ position: 100, label: 'Erstellt von' }]
+  @UI.lineItem: [{ position: 100, label: 'Erstellt von' }]
   CreatedBy;
-  
-  @EndUserText.label: 'SourceTable'
-  @UI.identification: [ {
-    position: 110 , 
-    label: 'SourceTable'
-  } ]
-  @UI.lineItem: [ {
-    position: 110 , 
-    label: 'SourceTable'
-  } ]
+
+  @EndUserText.label: 'Quelltabelle'
+  @UI.identification: [{ position: 110, label: 'Quelltabelle' }]
+  @UI.lineItem: [{ position: 110, label: 'Quelltabelle' }]
   SourceTable;
-  
-  @EndUserText.label: 'Status'
-  @UI.identification: [ {
-    position: 120 , 
-    label: 'Status'
-  } ]
-  @UI.lineItem: [ {
-    position: 120 , 
-    label: 'Status'
-  } ]
+
+  @EndUserText.label: 'Bearbeitungsstatus'
+  @UI.identification: [{ position: 120, label: 'Bearbeitungsstatus' }]
+  @UI.lineItem: [{ position: 120, label: 'Bearbeitungsstatus' }]
   Status;
-  
-  @UI.identification: [ {
-    position: 130 
-  } ]
-  @UI.lineItem: [ {
-    position: 130 
-  } ]
+
+  @UI.identification: [{ position: 130 }]
+  @UI.lineItem: [{ position: 130 }]
   RapCreatedBy;
-  
-  @UI.identification: [ {
-    position: 140 
-  } ]
-  @UI.lineItem: [ {
-    position: 140 
-  } ]
+
+  @UI.identification: [{ position: 140 }]
+  @UI.lineItem: [{ position: 140 }]
   RapCreatedAt;
-  
-  @UI.identification: [ {
-    position: 150 
-  } ]
-  @UI.lineItem: [ {
-    position: 150 
-  } ]
+
+  @UI.identification: [{ position: 150 }]
+  @UI.lineItem: [{ position: 150 }]
   LocalLastChangedBy;
-  
-  @UI.identification: [ {
-    position: 160 
-  } ]
-  @UI.lineItem: [ {
-    position: 160 
-  } ]
+
+  @UI.identification: [{ position: 160 }]
+  @UI.lineItem: [{ position: 160 }]
   LocalLastChangedAt;
-  
-  @UI.identification: [ {
-    position: 170 
-  } ]
-  @UI.lineItem: [ {
-    position: 170 
-  } ]
+
+  @UI.identification: [{ position: 170 }]
+  @UI.lineItem: [{ position: 170 }]
   LastChangedAt;
 }
