@@ -1,114 +1,122 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-@Endusertext: {
-  Label: 'Positionen einer Kundenbestellung'
+@EndUserText: {
+  label: 'Positionen einer Kundenbestellung'
 }
-@Objectmodel: {
-  Supportedcapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
+@ObjectModel: {
+  supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
 @AccessControl.authorizationCheck: #MANDATORY
 define view entity ZC_CS03R_ORDERITEMS
   as projection on ZCS03R_ORDERITEMS
-  association [1..1] to ZCS03R_ORDERITEMS as _BaseEntity on $projection.CUSTOMERID = _BaseEntity.CUSTOMERID and $projection.ORDERID = _BaseEntity.ORDERID and $projection.ORDERITEM = _BaseEntity.ORDERITEM
+  association [1..1] to ZCS03R_ORDERITEMS as _BaseEntity on  $projection.Customerid = _BaseEntity.Customerid
+                                                         and $projection.Orderid    = _BaseEntity.Orderid
+                                                         and $projection.Orderitem  = _BaseEntity.Orderitem
 {
-  @Endusertext: {
-    Label: 'Kunde', 
-    Quickinfo: 'Datenelement Kunde'
-  }
-  key Customerid,
-  @Endusertext: {
-    Label: 'Order', 
-    Quickinfo: 'Order'
-  }
-  key Orderid,
-  key Orderitem,
-  @Endusertext: {
-    Label: 'Item Id', 
-    Quickinfo: 'item id'
-  }
-  Itemid,
-  @Endusertext: {
-    Label: 'DISCOUNT', 
-    Quickinfo: 'Discount on Item'
-  }
-  Itemdescription,
-  @Endusertext: {
-    Label: 'QUANTITY', 
-    Quickinfo: 'ITEM QUANTITY'
-  }
-  @Semantics: {
-    Quantity.Unitofmeasure: 'Unit'
-  }
-  Quantity,
-  @Semantics.unitOfMeasure: true
-  Unit,
-  @Endusertext: {
-    Label: 'PRICE OF ITEM', 
-    Quickinfo: 'PRICE'
-  }
-  @Semantics: {
-    Amount.Currencycode: 'Currency'
-  }
-  Price,
-  @Endusertext: {
-    Label: 'total item', 
-    Quickinfo: 'TOTAL ITEM'
-  }
-  @Semantics: {
-    Amount.Currencycode: 'Currency'
-  }
-  ItemTotal,
-  @Endusertext: {
-    Label: 'CURRENCY', 
-    Quickinfo: 'CURRENCY'
-  }
-  Currency,
-  @Endusertext: {
-    Label: 'Information', 
-    Quickinfo: 'information'
-  }
-  Info,
-  @Endusertext: {
-    Label: 'Angelegt von', 
-    Quickinfo: 'Angelegt von Benutzer'
-  }
-  @Semantics: {
-    User.Createdby: true
-  }
-  CreatedBy,
-  @Endusertext: {
-    Label: 'Angelegt am', 
-    Quickinfo: 'Anlegedatum/-uhrzeit'
-  }
-  @Semantics: {
-    Systemdatetime.Createdat: true
-  }
-  CreatedAt,
-  @Endusertext: {
-    Label: 'Geändert von (lokal)', 
-    Quickinfo: 'Letzte Änderung der lokalen Instanz durch Benutzer'
-  }
-  @Semantics: {
-    User.Localinstancelastchangedby: true
-  }
-  LocalLastChangedBy,
-  @Endusertext: {
-    Label: 'Geändert am (lokal)', 
-    Quickinfo: 'Datum und Uhrzeit der letzten Änderung der lokalen Instanz'
-  }
-  @Semantics: {
-    Systemdatetime.Localinstancelastchangedat: true
-  }
-  LocalLastChangedAt,
-  @Endusertext: {
-    Label: 'Geändert am', 
-    Quickinfo: 'Datum und Uhrzeit der letzten Änderung'
-  }
-  @Semantics: {
-    Systemdatetime.Lastchangedat: true
-  }
-  LastChangedAt,
-  _Customer : redirected to ZC_CS03R_CUSTOMERS,
-  _Order : redirected to parent ZC_CS03R_CUSTORDERS,
-  _BaseEntity
+          @EndUserText: {
+            label: 'Kunde',
+            quickInfo: 'Datenelement Kunde'
+          }
+  key     Customerid,
+          @EndUserText: {
+            label: 'Order',
+            quickInfo: 'Order'
+          }
+  key     Orderid,
+  key     Orderitem,
+          @EndUserText: {
+            label: 'Item Id',
+            quickInfo: 'item id'
+          }
+          Itemid,
+          @EndUserText: {
+            label: 'DISCOUNT',
+            quickInfo: 'Discount on Item'
+          }
+          Itemdescription,
+          @EndUserText: {
+            label: 'QUANTITY',
+            quickInfo: 'ITEM QUANTITY'
+          }
+          @Semantics: {
+            quantity.unitOfMeasure: 'Unit'
+          }
+          Quantity,
+          @Semantics.unitOfMeasure: true
+          Unit,
+          @EndUserText: {
+            label: 'PRICE OF ITEM',
+            quickInfo: 'PRICE'
+          }
+          @Semantics: {
+            amount.currencyCode: 'Currency'
+          }
+          Price,
+          @EndUserText: {
+            label: 'total item',
+            quickInfo: 'TOTAL ITEM'
+          }
+          @Semantics: {
+            amount.currencyCode: 'Currency'
+          }
+          ItemTotal,
+          @EndUserText: {
+            label: 'CURRENCY',
+            quickInfo: 'CURRENCY'
+          }
+          Currency,
+          @EndUserText: {
+            label: 'Information',
+            quickInfo: 'information'
+          }
+          Info,
+          @EndUserText: {
+            label: 'Angelegt von',
+            quickInfo: 'Angelegt von Benutzer'
+          }
+          @Semantics: {
+            user.createdBy: true
+          }
+          CreatedBy,
+          @EndUserText: {
+            label: 'Angelegt am',
+            quickInfo: 'Anlegedatum/-uhrzeit'
+          }
+          @Semantics: {
+            systemDateTime.createdAt: true
+          }
+          CreatedAt,
+          @EndUserText: {
+            label: 'Geändert von (lokal)',
+            quickInfo: 'Letzte Änderung der lokalen Instanz durch Benutzer'
+          }
+          @Semantics: {
+            user.localInstanceLastChangedBy: true
+          }
+          LocalLastChangedBy,
+          @EndUserText: {
+            label: 'Geändert am (lokal)',
+            quickInfo: 'Datum und Uhrzeit der letzten Änderung der lokalen Instanz'
+          }
+          @Semantics: {
+            systemDateTime.localInstanceLastChangedAt: true
+          }
+          LocalLastChangedAt,
+          @EndUserText: {
+            label: 'Geändert am',
+            quickInfo: 'Datum und Uhrzeit der letzten Änderung'
+          }
+          @Semantics: {
+            systemDateTime.lastChangedAt: true
+          }
+          LastChangedAt,
+
+          @EndUserText.label: 'Produktbild'
+          @Semantics.imageUrl: true
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ARTICLE_IMAGE'
+  virtual ImageUrl : abap.char(255),
+
+          _Customer : redirected to ZC_CS03R_CUSTOMERS,
+          _Order    : redirected to parent ZC_CS03R_CUSTORDERS,
+          _BaseEntity
 }

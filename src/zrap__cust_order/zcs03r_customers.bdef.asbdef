@@ -287,6 +287,9 @@ etag master LocalLastChangedAt
 
   side effects
   {
+
+    field Itemid affects $self;
+
     field Quantity affects field ItemTotal, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
     field Price affects field ItemTotal, field _Order.OrderTotal,

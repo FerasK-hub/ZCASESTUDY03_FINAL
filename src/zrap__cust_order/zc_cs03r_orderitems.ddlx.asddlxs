@@ -3,6 +3,7 @@
 @UI.headerInfo.title.value: 'Customerid'
 @UI.headerInfo.description.type: #STANDARD
 @UI.headerInfo.description.value: 'Customerid'
+@UI.headerInfo.imageUrl: 'ImageUrl'
 annotate view ZC_CS03R_ORDERITEMS with
 {
   @UI.facet: [{
