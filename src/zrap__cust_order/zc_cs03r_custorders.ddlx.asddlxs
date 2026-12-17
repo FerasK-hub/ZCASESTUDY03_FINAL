@@ -96,5 +96,12 @@ annotate view ZC_CS03R_CUSTORDERS with
   LastChangedAt;
 
   @EndUserText.label: 'Bestellwährung'
+  @Consumption.valueHelpDefinition: [{
+  entity: {
+    name: 'ZCS03VH_CURRENCY',
+    element: 'Currency'
+  },
+  useForValidation: true
+  }]
   Currency;
 }

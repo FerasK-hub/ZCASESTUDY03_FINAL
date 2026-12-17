@@ -143,6 +143,13 @@ define root view entity ZC_CS03R_CUSTOMERS
         label: 'LANGUAGE',
         quickInfo: 'LANGUAGE'
       }
+      @Consumption.valueHelpDefinition: [{
+      entity: {
+      name: 'I_Language',
+      element: 'LanguageISOCode'
+      },
+      useForValidation: true
+      }]
       Language,
       @EndUserText: {
         label: 'Weblogin for Cust',

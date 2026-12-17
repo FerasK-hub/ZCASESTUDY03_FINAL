@@ -1,3 +1,40 @@
+CLASS lhc_zcs03r_custorders DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS setOrderDefaults FOR DETERMINE ON MODIFY
+       keys FOR zcs03r_custorders~setOrderDefaults.
+
+ENDCLASS.
+
+CLASS lhc_zcs03r_custorders IMPLEMENTATION.
+
+  METHOD setOrderDefaults.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders
+      FIELDS ( OrderDate Status )
+      WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_orders).
+
+    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
+    DATA(lv_status) =
+      zcl_cs03_customiz=>get_value( 'DEFAULT_ORDER_STATUS' ).
+
+    MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders
+      UPDATE FIELDS ( OrderDate Status )
+      WITH VALUE #( FOR ls_order IN lt_orders
+        ( %tky = ls_order-%tky
+          OrderDate = COND #( WHEN ls_order-OrderDate IS INITIAL
+                              THEN lv_today ELSE ls_order-OrderDate )
+          Status = COND #( WHEN ls_order-Status IS INITIAL
+                           THEN lv_status ELSE ls_order-Status ) ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+
 " Vierte Ausbaustufe: Nummerierung fuer Kunden, Kontakte, Bestellungen und Positionen.
 
 

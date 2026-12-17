@@ -197,6 +197,8 @@ etag master LocalLastChangedAt
   association _Customer abbreviation Customer { with draft; }
   association _Items { create; with draft; }
 
+  determination setOrderDefaults on modify { create; }
+
   mapping for zcs03_custorders
     {
       Customerid         = customerid;

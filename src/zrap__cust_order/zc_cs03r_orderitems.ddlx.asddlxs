@@ -5,12 +5,12 @@
 @UI.headerInfo.description.value: 'Customerid'
 annotate view ZC_CS03R_ORDERITEMS with
 {
-   @UI.facet: [{
-    label: 'Positionsinformationen',
-    id: 'GeneralInfo',
-    purpose: #STANDARD,
-    position: 10,
-    type: #IDENTIFICATION_REFERENCE
+  @UI.facet: [{
+   label: 'Positionsinformationen',
+   id: 'GeneralInfo',
+   purpose: #STANDARD,
+   position: 10,
+   type: #IDENTIFICATION_REFERENCE
   }]
 
   @EndUserText.label: 'Kundennummer'
@@ -35,6 +35,17 @@ annotate view ZC_CS03R_ORDERITEMS with
   @UI.identification: [{ position: 40, label: 'Leistungsnummer' }]
   @UI.lineItem: [{ position: 40, label: 'Leistungsnummer' }]
   @UI.selectionField: [{ position: 40 }]
+  @Consumption.valueHelpDefinition: [{
+  entity: {
+    name: 'ZCS03VH_ARTICLE',
+    element: 'Itemid'
+  },
+  additionalBinding: [{
+    localElement: 'Itemdescription',
+    element: 'Itemdescription',
+    usage: #RESULT
+  }]
+  }]
   Itemid;
 
   @EndUserText.label: 'Leistungsbezeichnung'
@@ -98,8 +109,22 @@ annotate view ZC_CS03R_ORDERITEMS with
   LastChangedAt;
 
   @EndUserText.label: 'Mengeneinheit'
+  @Consumption.valueHelpDefinition: [{
+  entity: {
+    name: 'I_UnitOfMeasure',
+    element: 'UnitOfMeasure'
+  },
+  useForValidation: true
+  }]
   Unit;
 
   @EndUserText.label: 'Positionswährung'
+  @Consumption.valueHelpDefinition: [{
+  entity: {
+    name: 'ZCS03VH_CURRENCY',
+    element: 'Currency'
+  },
+  useForValidation: true
+  }]
   Currency;
 }
