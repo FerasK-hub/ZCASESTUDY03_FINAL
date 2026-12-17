@@ -1,0 +1,11 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "SAP-Objektknotentyp ZCS03_CUSTOMIZ",
+    "originalLanguage": "de",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "name": "ZCS03_CUSTOMIZ",
+  "sapObjectType": "ZCS03_CUSTOMIZ",
+  "rootNode": true
+}

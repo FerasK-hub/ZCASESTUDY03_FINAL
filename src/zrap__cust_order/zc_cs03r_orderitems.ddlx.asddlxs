@@ -1,0 +1,105 @@
+@Metadata.layer: #CORE
+@UI.headerInfo.title.type: #STANDARD
+@UI.headerInfo.title.value: 'Customerid'
+@UI.headerInfo.description.type: #STANDARD
+@UI.headerInfo.description.value: 'Customerid'
+annotate view ZC_CS03R_ORDERITEMS with
+{
+   @UI.facet: [{
+    label: 'Positionsinformationen',
+    id: 'GeneralInfo',
+    purpose: #STANDARD,
+    position: 10,
+    type: #IDENTIFICATION_REFERENCE
+  }]
+
+  @EndUserText.label: 'Kundennummer'
+  @UI.identification: [{ position: 10, label: 'Kundennummer' }]
+  @UI.lineItem: [{ position: 10, label: 'Kundennummer' }]
+  @UI.selectionField: [{ position: 10 }]
+  Customerid;
+
+  @EndUserText.label: 'Bestellnummer'
+  @UI.identification: [{ position: 20, label: 'Bestellnummer' }]
+  @UI.lineItem: [{ position: 20, label: 'Bestellnummer' }]
+  @UI.selectionField: [{ position: 20 }]
+  Orderid;
+
+  @EndUserText.label: 'Positionsnummer'
+  @UI.identification: [{ position: 30, label: 'Positionsnummer' }]
+  @UI.lineItem: [{ position: 30, label: 'Positionsnummer' }]
+  @UI.selectionField: [{ position: 30 }]
+  Orderitem;
+
+  @EndUserText.label: 'Leistungsnummer'
+  @UI.identification: [{ position: 40, label: 'Leistungsnummer' }]
+  @UI.lineItem: [{ position: 40, label: 'Leistungsnummer' }]
+  @UI.selectionField: [{ position: 40 }]
+  Itemid;
+
+  @EndUserText.label: 'Leistungsbezeichnung'
+  @UI.identification: [{ position: 50, label: 'Leistungsbezeichnung' }]
+  @UI.lineItem: [{ position: 50, label: 'Leistungsbezeichnung' }]
+  @UI.selectionField: [{ position: 50 }]
+  Itemdescription;
+
+  @EndUserText.label: 'Menge'
+  @UI.identification: [{ position: 60, label: 'Menge' }]
+  @UI.lineItem: [{ position: 60, label: 'Menge' }]
+  @UI.selectionField: [{ position: 60 }]
+  Quantity;
+
+  @EndUserText.label: 'Einzelpreis'
+  @UI.identification: [{ position: 70, label: 'Einzelpreis' }]
+  @UI.lineItem: [{ position: 70, label: 'Einzelpreis' }]
+  @UI.selectionField: [{ position: 70 }]
+  Price;
+
+  @EndUserText.label: 'Positionsbetrag'
+  @UI.identification: [{ position: 80, label: 'Positionsbetrag' }]
+  @UI.lineItem: [{ position: 80, label: 'Positionsbetrag' }]
+  @UI.selectionField: [{ position: 80 }]
+  ItemTotal;
+
+  @EndUserText.label: 'Bemerkungen'
+  @UI.identification: [{ position: 90, label: 'Bemerkungen' }]
+  @UI.lineItem: [{ position: 90, label: 'Bemerkungen' }]
+  @UI.selectionField: [{ position: 90 }]
+  Info;
+
+  @EndUserText.label: 'Angelegt von'
+  @UI.identification: [{ position: 100, label: 'Angelegt von' }]
+  @UI.lineItem: [{ position: 100, label: 'Angelegt von' }]
+  @UI.selectionField: [{ position: 100 }]
+  CreatedBy;
+
+  @EndUserText.label: 'Angelegt am'
+  @UI.identification: [{ position: 110, label: 'Angelegt am' }]
+  @UI.lineItem: [{ position: 110, label: 'Angelegt am' }]
+  @UI.selectionField: [{ position: 110 }]
+  CreatedAt;
+
+  @EndUserText.label: 'Zuletzt geändert von'
+  @UI.identification: [{ position: 120, label: 'Zuletzt geändert von' }]
+  @UI.lineItem: [{ position: 120, label: 'Zuletzt geändert von' }]
+  @UI.selectionField: [{ position: 120 }]
+  LocalLastChangedBy;
+
+  @EndUserText.label: 'Zuletzt geändert am'
+  @UI.identification: [{ position: 130, label: 'Zuletzt geändert am' }]
+  @UI.lineItem: [{ position: 130, label: 'Zuletzt geändert am' }]
+  @UI.selectionField: [{ position: 130 }]
+  LocalLastChangedAt;
+
+  @EndUserText.label: 'Letzte Speicherung am'
+  @UI.identification: [{ position: 140, label: 'Letzte Speicherung am' }]
+  @UI.lineItem: [{ position: 140, label: 'Letzte Speicherung am' }]
+  @UI.selectionField: [{ position: 140 }]
+  LastChangedAt;
+
+  @EndUserText.label: 'Mengeneinheit'
+  Unit;
+
+  @EndUserText.label: 'Positionswährung'
+  Currency;
+}

@@ -1,0 +1,57 @@
+projection implementation in class ZBP_C_CS03R_CUSTOMERS unique;
+strict ( 2 );
+extensible;
+use draft;
+use side effects;
+define behavior for ZC_CS03R_CONTACTS alias ZcCs03rContacts
+extensible
+{
+  use update;
+  use delete;
+
+  use association _CUSTOMER { with draft; }
+
+}
+
+define behavior for ZC_CS03R_CUSTOMERS alias ZcCs03rCustomers
+extensible
+use etag
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+
+  use association _CONTACTS { create; with draft; }
+  use association _ORDERS { create; with draft; }
+
+}
+
+define behavior for ZC_CS03R_CUSTORDERS alias ZcCs03rCustorders
+extensible
+use etag
+{
+  use update;
+  use delete;
+
+  use association _CUSTOMER { with draft; }
+  use association _ITEMS { create; with draft; }
+
+}
+
+define behavior for ZC_CS03R_ORDERITEMS alias ZcCs03rOrderitems
+extensible
+use etag
+{
+  use update;
+  use delete;
+
+  use association _CUSTOMER { with draft; }
+  use association _ORDER { with draft; }
+
+}

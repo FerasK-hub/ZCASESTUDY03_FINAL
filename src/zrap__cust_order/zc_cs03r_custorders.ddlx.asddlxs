@@ -1,0 +1,100 @@
+@Metadata.layer: #CORE
+@UI.headerInfo.title.type: #STANDARD
+@UI.headerInfo.title.value: 'Customerid'
+@UI.headerInfo.description.type: #STANDARD
+@UI.headerInfo.description.value: 'Customerid'
+annotate view ZC_CS03R_CUSTORDERS with
+{
+  @UI.facet: [
+    {
+      label: 'Bestellinformationen',
+      id: 'GeneralInfo',
+      purpose: #STANDARD,
+      position: 10,
+      type: #IDENTIFICATION_REFERENCE
+    },
+    {
+      label: 'Bestellpositionen',
+      id: 'Items',
+      purpose: #STANDARD,
+      position: 11,
+      type: #LINEITEM_REFERENCE,
+      targetElement: '_Items'
+    }
+  ]
+
+  @EndUserText.label: 'Kundennummer'
+  @UI.identification: [{ position: 10, label: 'Kundennummer' }]
+  @UI.lineItem: [{ position: 10, label: 'Kundennummer' }]
+  @UI.selectionField: [{ position: 10 }]
+  Customerid;
+
+  @EndUserText.label: 'Bestellnummer'
+  @UI.identification: [{ position: 20, label: 'Bestellnummer' }]
+  @UI.lineItem: [{ position: 20, label: 'Bestellnummer' }]
+  @UI.selectionField: [{ position: 20 }]
+  Orderid;
+
+  @EndUserText.label: 'Bestelldatum'
+  @UI.identification: [{ position: 30, label: 'Bestelldatum' }]
+  @UI.lineItem: [{ position: 30, label: 'Bestelldatum' }]
+  @UI.selectionField: [{ position: 30 }]
+  OrderDate;
+
+  @EndUserText.label: 'Bestellbetrag'
+  @UI.identification: [{ position: 40, label: 'Bestellbetrag' }]
+  @UI.lineItem: [{ position: 40, label: 'Bestellbetrag' }]
+  @UI.selectionField: [{ position: 40 }]
+  OrderTotal;
+
+  @EndUserText.label: 'Rabatt'
+  @UI.identification: [{ position: 50, label: 'Rabatt' }]
+  @UI.lineItem: [{ position: 50, label: 'Rabatt' }]
+  @UI.selectionField: [{ position: 50 }]
+  Discount;
+
+  @EndUserText.label: 'Bemerkungen'
+  @UI.identification: [{ position: 60, label: 'Bemerkungen' }]
+  @UI.lineItem: [{ position: 60, label: 'Bemerkungen' }]
+  @UI.selectionField: [{ position: 60 }]
+  Info;
+
+  @EndUserText.label: 'Bestellstatus'
+  @UI.identification: [{ position: 70, label: 'Bestellstatus' }]
+  @UI.lineItem: [{ position: 70, label: 'Bestellstatus' }]
+  @UI.selectionField: [{ position: 70 }]
+  Status;
+
+  @EndUserText.label: 'Angelegt von'
+  @UI.identification: [{ position: 80, label: 'Angelegt von' }]
+  @UI.lineItem: [{ position: 80, label: 'Angelegt von' }]
+  @UI.selectionField: [{ position: 80 }]
+  CreatedBy;
+
+  @EndUserText.label: 'Angelegt am'
+  @UI.identification: [{ position: 90, label: 'Angelegt am' }]
+  @UI.lineItem: [{ position: 90, label: 'Angelegt am' }]
+  @UI.selectionField: [{ position: 90 }]
+  CreatedAt;
+
+  @EndUserText.label: 'Zuletzt geändert von'
+  @UI.identification: [{ position: 100, label: 'Zuletzt geändert von' }]
+  @UI.lineItem: [{ position: 100, label: 'Zuletzt geändert von' }]
+  @UI.selectionField: [{ position: 100 }]
+  LocalLastChangedBy;
+
+  @EndUserText.label: 'Zuletzt geändert am'
+  @UI.identification: [{ position: 110, label: 'Zuletzt geändert am' }]
+  @UI.lineItem: [{ position: 110, label: 'Zuletzt geändert am' }]
+  @UI.selectionField: [{ position: 110 }]
+  LocalLastChangedAt;
+
+  @EndUserText.label: 'Letzte Speicherung am'
+  @UI.identification: [{ position: 120, label: 'Letzte Speicherung am' }]
+  @UI.lineItem: [{ position: 120, label: 'Letzte Speicherung am' }]
+  @UI.selectionField: [{ position: 120 }]
+  LastChangedAt;
+
+  @EndUserText.label: 'Bestellwährung'
+  Currency;
+}
