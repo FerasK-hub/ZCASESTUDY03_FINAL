@@ -50,6 +50,8 @@ etag master LocalLastChangedAt
     determination ( always ) recalcHierarchyOnSave;
     validation ( always ) validateHierarchy;
 
+    validation ( always ) ZCS03R_ORDERITEMS~validateStock;
+
   }
 
   determination setPostcodeOnSave on save { create; field Postcode; }
@@ -301,10 +303,26 @@ etag master LocalLastChangedAt
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
     field Currency affects field ItemTotal, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+
+    determine action checkStock
+    executed on field Itemid, field FactoryWarehouse, field Quantity
+    affects messages;
   }
 
   field ( readonly ) Unit;
   determination setItemUnit on modify { create; }
+
+  validation validateStock on save
+  {
+    create;
+    field Itemid, FactoryWarehouse, Quantity, Unit;
+  }
+
+  determine action ( authorization : update ) checkStock
+  {
+    validation ( always ) validateStock;
+  }
+
 
   mapping for zcs03_orderitems
     {
@@ -324,5 +342,6 @@ etag master LocalLastChangedAt
       LocalLastChangedBy = local_last_changed_by;
       LocalLastChangedAt = local_last_changed_at;
       LastChangedAt      = last_changed_at;
+      FactoryWarehouse   = factory_warehouse;
     }
 }

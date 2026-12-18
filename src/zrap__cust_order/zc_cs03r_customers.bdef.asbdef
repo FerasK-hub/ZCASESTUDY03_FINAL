@@ -71,4 +71,6 @@ use etag
   use association _CUSTOMER { with draft; }
   use association _ORDER { with draft; }
 
+  use action checkStock;
+
 }

@@ -1,0 +1,50 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+    <MASTERLANG>D</MASTERLANG>
+    <STEXT>Nachrichtenklasse</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>002</MSGNR>
+     <TEXT>Bitte einen Artikel auswählen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>003</MSGNR>
+     <TEXT>Bitte für Artikel &amp;1 ein Werkslager auswählen.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>004</MSGNR>
+     <TEXT>Die Menge muss eine positive ganze Zahl in ST sein.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>005</MSGNR>
+     <TEXT>Für Artikel &amp;1 gibt es im Lager &amp;2 keinen Bestandssatz in ST.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>006</MSGNR>
+     <TEXT>Artikel &amp;1, Lager &amp;2 — Bedarf &amp;3 ST, Bestand &amp;4 ST.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_WAREHOUSE</ARBGB>
+     <MSGNR>007</MSGNR>
+     <TEXT>Lagerprüfung fehlgeschlagen. Bitte die Bestellung erneut laden.</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>

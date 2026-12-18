@@ -62,6 +62,11 @@ annotate view ZC_CS03R_ORDERITEMS with
   @UI.selectionField: [{ position: 50 }]
   Itemdescription;
 
+
+  @UI.lineItem: [ { position: 55, importance: #HIGH } ]
+  @UI.identification: [ { position: 55 , label: 'Warehouse'} ]
+  FactoryWarehouse;
+
   @EndUserText.label: 'Menge'
   @UI.identification: [{ position: 60, label: 'Menge' }]
   @UI.lineItem: [{ position: 60, label: 'Menge' }]

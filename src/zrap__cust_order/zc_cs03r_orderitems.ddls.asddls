@@ -116,6 +116,15 @@ define view entity ZC_CS03R_ORDERITEMS
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ARTICLE_IMAGE'
   virtual ImageUrl : abap.char(255),
 
+          @EndUserText.label: 'Werkslager'
+          @Consumption.valueHelpDefinition: [ {
+            entity: { name: 'ZCS03VH_WAREHOUSE', element: 'FactoryWarehouse' },
+            additionalBinding: [ {
+              localElement: 'Itemid', element: 'Itemid', usage: #FILTER
+            } ]
+          } ]
+          FactoryWarehouse,
+
           _Customer : redirected to ZC_CS03R_CUSTOMERS,
           _Order    : redirected to parent ZC_CS03R_CUSTORDERS,
           _BaseEntity
