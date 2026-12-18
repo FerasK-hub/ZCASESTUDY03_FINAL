@@ -205,11 +205,12 @@ define root view entity ZC_CS03R_CUSTOMERS
           @Semantics: {
             systemDateTime.lastChangedAt: true
           }
+          LastChangedAt,
           
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_COUNT'
   virtual OrderCount : abap.int4,
 
-          LastChangedAt,
+          
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
           _BaseEntity

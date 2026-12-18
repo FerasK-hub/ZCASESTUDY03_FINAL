@@ -1,6 +1,7 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Werkslager zum Artikel'
 @Metadata.ignorePropagatedAnnotations: true
+@ObjectModel.resultSet.sizeCategory: #XS
 define view entity ZCS03VH_WAREHOUSE
   as select from zexam03_acmat as Stock
     inner join zcs03_article as Article on Article.itemid = Stock.matid
