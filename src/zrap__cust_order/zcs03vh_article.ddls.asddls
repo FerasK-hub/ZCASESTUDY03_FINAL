@@ -1,7 +1,6 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Artikelauswahl'
 @Metadata.ignorePropagatedAnnotations: true
-@ObjectModel.resultSet.sizeCategory: #XS
 @Search.searchable: true
 define view entity ZCS03VH_ARTICLE
   as select from zcs03_article
@@ -9,11 +8,18 @@ define view entity ZCS03VH_ARTICLE
       @EndUserText.label: 'Leistungsnummer'
       @ObjectModel.text.element: ['Itemdescription']
       @UI.textArrangement: #TEXT_LAST
+      @UI.lineItem: [ { position: 20 } ]
       @Search.defaultSearchElement: true
   key itemid          as Itemid,
 
       @EndUserText.label: 'Leistungsbezeichnung'
       @Semantics.text: true
       @Search.defaultSearchElement: true
-      itemdescription as Itemdescription
+      @UI.lineItem: [ { position: 30 } ]
+      itemdescription as Itemdescription,
+
+      @EndUserText.label: 'Produktbild'
+      @Semantics.imageUrl: true
+      @UI.lineItem: [ { position: 10 } ]
+      image_url       as ImageUrl
 }

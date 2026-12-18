@@ -209,6 +209,8 @@ CLASS lhc_zcs03r_orderitems DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS recalcItemOnModify FOR DETERMINE ON MODIFY
        keys FOR zcs03r_orderitems~recalcItemOnModify.
+    METHODS setItemUnit FOR DETERMINE ON MODIFY
+       keys FOR zcs03r_orderitems~setItemUnit.
 
 ENDCLASS.
 
@@ -266,6 +268,14 @@ CLASS lhc_zcs03r_orderitems IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD setItemUnit.
+    MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_orderitems
+        UPDATE FIELDS ( Unit )
+        WITH VALUE #( FOR key IN keys
+          ( %tky = key-%tky Unit = 'ST' ) ).
+  ENDMETHOD.
+
 ENDCLASS.
 
 
@@ -280,6 +290,8 @@ CLASS lhc_zcs03r_custorders DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS recalcOrderOnSave FOR DETERMINE ON SAVE
        keys FOR zcs03r_custorders~recalcOrderOnSave.
+    METHODS GetDefaultsForItems FOR READ
+       keys FOR FUNCTION zcs03r_custorders~GetDefaultsForItems RESULT result.
 
 ENDCLASS.
 
@@ -327,6 +339,25 @@ CLASS lhc_zcs03r_custorders IMPLEMENTATION.
         RESULT DATA(lt_customers).
 
     lcl_cs03_totals=>recalculate( CORRESPONDING #( lt_customers ) ).
+  ENDMETHOD.
+
+  METHOD GetDefaultsForItems.
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+  ENTITY zcs03r_custorders
+    FIELDS ( Currency )
+    WITH CORRESPONDING #( keys )
+    RESULT DATA(lt_orders).
+
+    result = VALUE #(
+      FOR ls_order IN lt_orders
+      ( %tky = ls_order-%tky
+        %param-Unit = 'ST'
+        %param-Currency = COND #(
+          WHEN ls_order-Currency IS NOT INITIAL
+          THEN ls_order-Currency
+          ELSE zcl_cs03_customiz=>get_value( 'DEFAULT_CURRENCY' ) )
+      )
+    ).
   ENDMETHOD.
 
 ENDCLASS.

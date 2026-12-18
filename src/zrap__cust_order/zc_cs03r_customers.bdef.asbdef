@@ -57,6 +57,8 @@ use etag
 
   use action recalcItems;
 
+  use function GetDefaultsForItems;
+
 }
 
 define behavior for ZC_CS03R_ORDERITEMS alias ZcCs03rOrderitems

@@ -217,7 +217,12 @@ etag master LocalLastChangedAt
   LastChangedAt;
 
   association _Customer abbreviation Customer { with draft; }
-  association _Items { create; with draft; }
+
+  association _Items
+  {
+    create { default function GetDefaultsForItems; }
+    with draft;
+  }
 
   determination setOrderDefaults on modify { create; }
 
@@ -297,6 +302,9 @@ etag master LocalLastChangedAt
     field Currency affects field ItemTotal, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
   }
+
+  field ( readonly ) Unit;
+  determination setItemUnit on modify { create; }
 
   mapping for zcs03_orderitems
     {

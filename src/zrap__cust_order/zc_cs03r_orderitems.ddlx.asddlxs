@@ -49,6 +49,13 @@ annotate view ZC_CS03R_ORDERITEMS with
   }]
   Itemid;
 
+  @EndUserText.label: 'Produktbild'
+  @UI.lineItem: [{
+    position: 5,
+    importance: #HIGH
+  }]
+  ImageUrl;
+
   @EndUserText.label: 'Leistungsbezeichnung'
   @UI.identification: [{ position: 50, label: 'Leistungsbezeichnung' }]
   @UI.lineItem: [{ position: 50, label: 'Leistungsbezeichnung' }]
@@ -80,33 +87,18 @@ annotate view ZC_CS03R_ORDERITEMS with
   Info;
 
   @EndUserText.label: 'Angelegt von'
-  @UI.identification: [{ position: 100, label: 'Angelegt von' }]
-  @UI.lineItem: [{ position: 100, label: 'Angelegt von' }]
-  @UI.selectionField: [{ position: 100 }]
   CreatedBy;
 
   @EndUserText.label: 'Angelegt am'
-  @UI.identification: [{ position: 110, label: 'Angelegt am' }]
-  @UI.lineItem: [{ position: 110, label: 'Angelegt am' }]
-  @UI.selectionField: [{ position: 110 }]
   CreatedAt;
 
   @EndUserText.label: 'Zuletzt geändert von'
-  @UI.identification: [{ position: 120, label: 'Zuletzt geändert von' }]
-  @UI.lineItem: [{ position: 120, label: 'Zuletzt geändert von' }]
-  @UI.selectionField: [{ position: 120 }]
   LocalLastChangedBy;
 
   @EndUserText.label: 'Zuletzt geändert am'
-  @UI.identification: [{ position: 130, label: 'Zuletzt geändert am' }]
-  @UI.lineItem: [{ position: 130, label: 'Zuletzt geändert am' }]
-  @UI.selectionField: [{ position: 130 }]
   LocalLastChangedAt;
 
   @EndUserText.label: 'Letzte Speicherung am'
-  @UI.identification: [{ position: 140, label: 'Letzte Speicherung am' }]
-  @UI.lineItem: [{ position: 140, label: 'Letzte Speicherung am' }]
-  @UI.selectionField: [{ position: 140 }]
   LastChangedAt;
 
   @EndUserText.label: 'Mengeneinheit'
