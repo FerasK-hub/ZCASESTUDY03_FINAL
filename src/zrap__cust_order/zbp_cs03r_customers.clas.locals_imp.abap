@@ -453,8 +453,13 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       FOR ls_customer IN lt_customers
       ( %tky             = ls_customer-%tky
         %param-OrderDate = lv_today
-        %param-Currency  = ls_customer-Currency )
+        %param-Currency  = ls_customer-Currency
+        %param-Status = zcl_cs03_customiz=>get_value(
+  'DEFAULT_ORDER_STATUS' )
+  )
     ).
+
+
 
   ENDMETHOD.
 

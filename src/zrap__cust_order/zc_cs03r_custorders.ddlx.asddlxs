@@ -66,33 +66,18 @@ annotate view ZC_CS03R_CUSTORDERS with
   Status;
 
   @EndUserText.label: 'Angelegt von'
-  @UI.identification: [{ position: 80, label: 'Angelegt von' }]
-  @UI.lineItem: [{ position: 80, label: 'Angelegt von' }]
-  @UI.selectionField: [{ position: 80 }]
   CreatedBy;
 
   @EndUserText.label: 'Angelegt am'
-  @UI.identification: [{ position: 90, label: 'Angelegt am' }]
-  @UI.lineItem: [{ position: 90, label: 'Angelegt am' }]
-  @UI.selectionField: [{ position: 90 }]
   CreatedAt;
 
   @EndUserText.label: 'Zuletzt geändert von'
-  @UI.identification: [{ position: 100, label: 'Zuletzt geändert von' }]
-  @UI.lineItem: [{ position: 100, label: 'Zuletzt geändert von' }]
-  @UI.selectionField: [{ position: 100 }]
   LocalLastChangedBy;
 
   @EndUserText.label: 'Zuletzt geändert am'
-  @UI.identification: [{ position: 110, label: 'Zuletzt geändert am' }]
-  @UI.lineItem: [{ position: 110, label: 'Zuletzt geändert am' }]
-  @UI.selectionField: [{ position: 110 }]
   LocalLastChangedAt;
 
   @EndUserText.label: 'Letzte Speicherung am'
-  @UI.identification: [{ position: 120, label: 'Letzte Speicherung am' }]
-  @UI.lineItem: [{ position: 120, label: 'Letzte Speicherung am' }]
-  @UI.selectionField: [{ position: 120 }]
   LastChangedAt;
 
   @EndUserText.label: 'Bestellwährung'
