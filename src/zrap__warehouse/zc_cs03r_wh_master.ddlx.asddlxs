@@ -1,0 +1,122 @@
+@Metadata.layer: #CORE
+
+@UI.headerInfo: {
+  typeName: 'Werkslager',
+  typeNamePlural: 'Werkslager',
+  title: {
+    type: #STANDARD,
+    value: 'City'
+  },
+  description: {
+    type: #STANDARD,
+    value: 'FactoryWarehouse'
+  }
+}
+
+annotate view ZC_CS03R_WH_MASTER with
+{
+  @UI.facet: [
+    {
+      id: 'KpiArticleCount',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      position: 10,
+      targetQualifier: 'ArticleCount'
+    },
+    {
+      id: 'KpiTotalPieces',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      position: 20,
+      targetQualifier: 'TotalPieces'
+    },
+    {
+      id: 'KpiLowCount',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      position: 30,
+      targetQualifier: 'LowCount'
+    },
+    {
+      id: 'KpiEmptyCount',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      position: 40,
+      targetQualifier: 'EmptyCount'
+    },
+    {
+      id: 'Articles',
+      type: #LINEITEM_REFERENCE,
+      position: 10,
+      label: 'Artikelbestände',
+      targetElement: '_Stock'
+    },
+    {
+      id: 'Details',
+      type: #IDENTIFICATION_REFERENCE,
+      position: 20,
+      label: 'Lagerstammdaten'
+    }
+  ]
+
+  @EndUserText.label: 'Werkslager'
+  @UI.lineItem: [ {
+    position: 10,
+    cssDefault: { width: '14%' }
+  } ]
+  @UI.identification: [ {
+    position: 10
+  } ]
+  FactoryWarehouse;
+
+  @EndUserText.label: 'Standort'
+  @UI.lineItem: [ {
+    position: 20,
+    importance: #HIGH,
+    cssDefault: { width: '23%' }
+  } ]
+  @UI.identification: [ {
+    position: 20
+  } ]
+  City;
+
+  @EndUserText.label: 'Artikel'
+  @UI.lineItem: [ {
+    position: 30,
+    cssDefault: { width: '12%' }
+  } ]
+  @UI.dataPoint: {
+    title: 'Artikel'
+  }
+  ArticleCount;
+
+  @EndUserText.label: 'Bestand (ST)'
+  @UI.lineItem: [ {
+    position: 40,
+    cssDefault: { width: '16%' }
+  } ]
+  @UI.dataPoint: {
+    title: 'Bestand (ST)'
+  }
+  TotalPieces;
+
+  @EndUserText.label: 'Niedrig (1–10 ST)'
+  @UI.lineItem: [ {
+    position: 50,
+    cssDefault: { width: '19%' }
+  } ]
+  @UI.dataPoint: {
+    title: 'Niedrig (1–10 ST)'
+  }
+  LowCount;
+
+  @EndUserText.label: 'Ausverkauft'
+  @UI.lineItem: [ {
+    position: 60,
+    cssDefault: { width: '16%' }
+  } ]
+  @UI.dataPoint: {
+    title: 'Ausverkauft'
+  }
+  EmptyCount;
+}

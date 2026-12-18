@@ -1,0 +1,76 @@
+managed implementation in class zbp_cs03r_wh_master unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZCS03R_WH_MASTER alias Warehouse
+persistent table zcs03_warehouse
+draft table zcs03_d_whm
+lock master total etag LastChangedAt
+authorization master ( none )
+etag master LocalLastChangedAt
+{
+  internal create;
+  update;
+  internal delete;
+
+  field ( readonly : update ) FactoryWarehouse;
+  field ( readonly ) CreatedBy, CreatedAt,
+                     LocalLastChangedBy, LocalLastChangedAt, LastChangedAt;
+
+  association _Stock { internal create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare
+  {
+    validation Stock~ValidateQuantity;
+  }
+
+  mapping for zcs03_warehouse
+  {
+    FactoryWarehouse   = factory_warehouse;
+    City               = city;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt      = last_changed_at;
+  }
+}
+
+define behavior for ZCS03R_WH_STOCK alias Stock
+persistent table zexam03_acmat
+draft table zcs03_d_whs
+lock dependent by _Warehouse
+authorization dependent by _Warehouse
+etag master LocalLastChangedAt
+{
+  update;
+  internal delete;
+
+  field ( readonly : update ) Matid;
+  field ( readonly ) FactoryWarehouse, UnitMeas, CreatedBy, CreatedAt, LocalLastChangedBy,
+                     LocalLastChangedAt, LastChangedAt;
+
+  association _Warehouse { with draft; }
+  validation ValidateQuantity on save
+  {
+    create;
+    update;
+  }
+
+  mapping for zexam03_acmat
+  {
+    Matid              = matid;
+    FactoryWarehouse   = factory_warehouse;
+    QuantWarehouse     = quant_warehouse;
+    UnitMeas           = unit_meas;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LocalLastChangedBy = local_last_changed_by;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt      = last_changed_at;
+  }
+}

@@ -1,0 +1,88 @@
+@Metadata.layer: #CORE
+
+@UI.headerInfo: {
+  typeName: 'Artikelbestand',
+  typeNamePlural: 'Artikelbestände',
+  title: {
+    type: #STANDARD,
+    value: 'Itemdescription'
+  },
+  description: {
+    type: #STANDARD,
+    value: 'Matid'
+  },
+  imageUrl: 'ImageUrl'
+}
+
+annotate view ZC_CS03R_WH_STOCK with
+{
+  @UI.facet: [
+    {
+      id: 'StockDetails',
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Lagerbestand',
+      position: 10
+    }
+  ]
+
+  @EndUserText.label: 'Artikelnummer'
+  @UI.lineItem: [ {
+    position: 20,
+    label: 'Artikelnr.',
+    cssDefault: { width: '18%' }
+  } ]
+  @UI.identification: [ {
+    position: 20
+  } ]
+  Matid;
+
+  @EndUserText.label: 'Produktbild'
+  @UI.lineItem: [ {
+    position: 10,
+    label: 'Bild',
+    importance: #HIGH,
+    cssDefault: { width: '12%' }
+  } ]
+  ImageUrl;
+
+  @EndUserText.label: 'Artikelbezeichnung'
+  @UI.lineItem: [ {
+    position: 30,
+    label: 'Artikel',
+    importance: #HIGH,
+    cssDefault: { width: '50%' }
+  } ]
+  Itemdescription;
+
+  @EndUserText.label: 'Werkslager'
+  @UI.identification: [ {
+    position: 10
+  } ]
+  FactoryWarehouse;
+
+  @EndUserText.label: 'Lagerbestand'
+  @UI.lineItem: [ {
+    position: 40,
+    label: 'Bestand',
+    importance: #HIGH,
+    cssDefault: { width: '20%' },
+    criticality: 'StockCriticality',
+    criticalityRepresentation: #WITH_ICON
+  } ]
+  @UI.identification: [ {
+    position: 30
+  } ]
+  QuantWarehouse;
+
+  @UI.hidden: true
+  StockCriticality;
+
+  @UI.hidden: true
+  UnitMeas;
+
+  @EndUserText.label: 'Zuletzt geändert'
+  @UI.identification: [ {
+    position: 40
+  } ]
+  LocalLastChangedAt;
+}

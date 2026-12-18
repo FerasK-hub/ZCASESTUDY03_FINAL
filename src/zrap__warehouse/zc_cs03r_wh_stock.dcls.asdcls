@@ -1,0 +1,6 @@
+@EndUserText.label: 'ZC_CS03R_WH_STOCK'
+@MappingRole: true
+define role ZC_CS03R_WH_STOCK {
+  grant select on ZC_CS03R_WH_STOCK
+  where INHERITING CONDITIONS FROM ENTITY ZCS03R_WH_STOCK REPLACING { ROOT WITH _BaseEntity };
+}

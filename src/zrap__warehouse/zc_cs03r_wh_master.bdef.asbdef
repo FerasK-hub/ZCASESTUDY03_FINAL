@@ -1,0 +1,30 @@
+projection implementation in class ZBP_C_CS03R_WH_MASTER unique;
+strict ( 2 );
+extensible;
+use draft;
+use side effects;
+define behavior for ZC_CS03R_WH_MASTER alias Warehouse
+extensible
+use etag
+{
+  use update;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+
+  use association _STOCK { with draft; }
+
+}
+
+define behavior for ZC_CS03R_WH_STOCK alias Stock
+extensible
+use etag
+{
+  use update;
+
+  use association _WAREHOUSE { with draft; }
+
+}
