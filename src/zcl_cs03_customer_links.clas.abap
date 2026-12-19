@@ -14,6 +14,8 @@ CLASS zcl_cs03_customer_links IMPLEMENTATION.
              importlogurl    TYPE c LENGTH 1024,
              customizingtext TYPE c LENGTH 30,
              customizingurl  TYPE c LENGTH 1024,
+             warehousetext    TYPE c LENGTH 30,
+             warehouseurl     TYPE c LENGTH 1024,
            END OF ty_links.
     DATA ls_links TYPE ty_links.
     DATA lt_links TYPE STANDARD TABLE OF ty_links WITH EMPTY KEY.
@@ -37,6 +39,17 @@ CLASS zcl_cs03_customer_links IMPLEMENTATION.
       `%83%C2%81%7D%C2%8Es%C2%83HCDDDEC77nWsWgDGsWighca%5Dn777777ni%5DsnWgDGsWighca%5` &&
       `DnscH77DDDE77ni%5DsnWgDGsWighca%5DnscH` &&
       lv_suffix.
+
+    ls_links-warehousetext = 'Lagerverwaltung öffnen'.
+    ls_links-warehouseurl =
+      `https://7cb06a6b-1093-4d2c-8f9a-971908223a64.abap-web.eu10.hana.ondemand.com` &&
+      `/sap/bc/adt/businessservices/odatav4/feap/C%C2%87u%C2%84C%C2%83%C2%84%C2%89C` &&
+      `%C2%83xu%C2%88uHC%C2%87u%C2%84C%C2%8E%C2%89%7Ds%C2%8Ew%C2%87DG%C2%86s%C2%8B%` &&
+      `7Cs%C2%81u%C2%87%C2%88y%C2%86s%C2%83HC%C2%87%C2%86%C2%8AxC%C2%87u%C2%84C%C2%` &&
+      `8E%C2%89%7Ds%C2%8Ew%C2%87DG%C2%86s%C2%8B%7Cs%C2%81u%C2%87%C2%88y%C2%86s%C2%8` &&
+      `3HCDDDEC77ku%C2%86y%7C%C2%83%C2%89%C2%87y77sg%C2%88%C2%83w%7F77g%C2%88%C2%83` &&
+      `w%7F77ni%5DsnWgDGfsk%5CsaUghYfscH77DDDE77ni%5DsnWgDGfsk%5CsaUghYfscH/flp.htm` &&
+      `l?sap-ui-xx-viewCache=false&sap-ui-language=DE&sap-client=100#app-preview&/`.
 
     DO lines( it_original_data ) TIMES.
       APPEND ls_links TO lt_links.

@@ -9,6 +9,8 @@
 annotate view ZC_CS03R_WH_STOCK with
 {
   @UI.facet: [
+    { id: 'StockHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'StockHeader', position: 10 },
     { id: 'StockDetails', type: #IDENTIFICATION_REFERENCE,
       label: 'Lagerbestand', position: 10 }
   ]
@@ -25,7 +27,7 @@ annotate view ZC_CS03R_WH_STOCK with
 
   @EndUserText.label: 'Artikelbezeichnung'
   @UI.lineItem: [ { position: 30, label: 'Artikel', importance: #HIGH,
-    cssDefault: { width: '30%' } } ]
+    cssDefault: { width: '37.5%' } } ]
   Itemdescription;
 
   @EndUserText.label: 'Werkslager'
@@ -33,6 +35,8 @@ annotate view ZC_CS03R_WH_STOCK with
   FactoryWarehouse;
 
   @EndUserText.label: 'Lagerbestand'
+  @UI.dataPoint: { qualifier: 'StockHeader', title: 'Lagerbestand',
+    criticality: 'StockCriticality' }
   @UI.lineItem: [ { position: 40, label: 'Bestand', importance: #HIGH,
     cssDefault: { width: '15%' },
     criticality: 'StockCriticality', criticalityRepresentation: #WITH_ICON } ]

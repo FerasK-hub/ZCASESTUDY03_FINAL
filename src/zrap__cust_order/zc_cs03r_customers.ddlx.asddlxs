@@ -192,5 +192,16 @@ annotate view ZC_CS03R_CUSTOMERS with
   @UI.hidden: true
   CustomizingUrl;
 
+  @UI.fieldGroup: [ {
+    qualifier: 'RelatedApps',
+    position: 30,
+    label: 'Lagerverwaltung',
+    type: #WITH_URL,
+    url: 'WarehouseUrl'
+  } ]
+  WarehouseText;
+
+  @UI.hidden: true
+  WarehouseUrl;
 
 }
