@@ -12,6 +12,14 @@ annotate view ZC_CS03R_CUSTOMERS with
     { id: 'TargetSalesHeader', purpose: #HEADER, position: 20, type: #DATAPOINT_REFERENCE, targetQualifier: 'TargetSalesHeader' },
     { id: 'OrderCountHeader', purpose: #HEADER, position: 30, type: #DATAPOINT_REFERENCE, targetQualifier: 'OrderCountHeader' },
     { id: 'RateDateHeader', label: 'Wechselkurs', purpose: #HEADER, position: 40, type: #FIELDGROUP_REFERENCE, targetQualifier: 'RateDateHeader' },
+    {
+  id: 'RelatedApps',
+  label: 'Weitere Apps',
+  purpose: #HEADER,
+  position: 50,
+  type: #FIELDGROUP_REFERENCE,
+  targetQualifier: 'RelatedApps'
+  },
     { id: 'GeneralInfo', label: 'Stammdaten', purpose: #STANDARD, position: 10, type: #COLLECTION },
     { id: 'CustomerProfile', label: 'Kundenprofil', purpose: #STANDARD, position: 10, type: #FIELDGROUP_REFERENCE, parentId: 'GeneralInfo', targetQualifier: 'CustomerProfile' },
     { id: 'Address', label: 'Adresse', purpose: #STANDARD, position: 20, type: #FIELDGROUP_REFERENCE, parentId: 'GeneralInfo', targetQualifier: 'Address' },
@@ -159,5 +167,30 @@ annotate view ZC_CS03R_CUSTOMERS with
   @EndUserText.label: 'Anzahl Bestellungen'
   @UI.dataPoint: { qualifier: 'OrderCountHeader', title: 'Anzahl Bestellungen' }
   OrderCount;
+
+  @UI.fieldGroup: [ {
+    qualifier: 'RelatedApps',
+    position: 10,
+    label: 'Importprotokoll',
+    type: #WITH_URL,
+    url: 'ImportLogUrl'
+  } ]
+  ImportLogText;
+
+  @UI.fieldGroup: [ {
+    qualifier: 'RelatedApps',
+    position: 20,
+    label: 'Customizing',
+    type: #WITH_URL,
+    url: 'CustomizingUrl'
+  } ]
+  CustomizingText;
+
+  @UI.hidden: true
+  ImportLogUrl;
+
+  @UI.hidden: true
+  CustomizingUrl;
+
 
 }

@@ -206,11 +206,23 @@ define root view entity ZC_CS03R_CUSTOMERS
             systemDateTime.lastChangedAt: true
           }
           LastChangedAt,
-          
-          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_COUNT'
-  virtual OrderCount : abap.int4,
 
-          
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_COUNT'
+  virtual OrderCount      : abap.int4,
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual ImportLogText   : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual ImportLogUrl    : abap.char(1024),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual CustomizingText : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual CustomizingUrl  : abap.char(1024),
+
+
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
           _BaseEntity
