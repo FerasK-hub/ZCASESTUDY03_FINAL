@@ -114,7 +114,7 @@ define view entity ZC_CS03R_ORDERITEMS
           @EndUserText.label: 'Produktbild'
           @Semantics.imageUrl: true
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ARTICLE_IMAGE'
-  virtual ImageUrl : abap.char(255),
+  virtual ImageUrl            : abap.char(255),
 
           @EndUserText.label: 'Werkslager'
           @Consumption.valueHelpDefinition: [ {
@@ -124,6 +124,13 @@ define view entity ZC_CS03R_ORDERITEMS
             } ]
           } ]
           FactoryWarehouse,
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_WH_PREVIEW_LINK'
+  virtual WarehouseLinkText   : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_WH_PREVIEW_LINK'
+  virtual WarehousePreviewUrl : abap.char(1024),
+
 
           _Customer : redirected to ZC_CS03R_CUSTOMERS,
           _Order    : redirected to parent ZC_CS03R_CUSTORDERS,

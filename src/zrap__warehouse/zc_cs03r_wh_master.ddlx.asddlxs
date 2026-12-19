@@ -62,7 +62,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @EndUserText.label: 'Werkslager'
   @UI.lineItem: [ {
     position: 10,
-    cssDefault: { width: '14%' }
+    cssDefault: { width: '10%' }
   } ]
   @UI.identification: [ {
     position: 10
@@ -73,7 +73,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @UI.lineItem: [ {
     position: 20,
     importance: #HIGH,
-    cssDefault: { width: '23%' }
+    cssDefault: { width: '12%' }
   } ]
   @UI.identification: [ {
     position: 20
@@ -83,7 +83,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @EndUserText.label: 'Artikel'
   @UI.lineItem: [ {
     position: 30,
-    cssDefault: { width: '12%' }
+    cssDefault: { width: '10%' }
   } ]
   @UI.dataPoint: {
     title: 'Artikel'
@@ -93,7 +93,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @EndUserText.label: 'Bestand (ST)'
   @UI.lineItem: [ {
     position: 40,
-    cssDefault: { width: '16%' }
+    cssDefault: { width: '12%' }
   } ]
   @UI.dataPoint: {
     title: 'Bestand (ST)'
@@ -103,7 +103,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @EndUserText.label: 'Niedrig (1–10 ST)'
   @UI.lineItem: [ {
     position: 50,
-    cssDefault: { width: '19%' }
+    cssDefault: { width: '15%' }
   } ]
   @UI.dataPoint: {
     title: 'Niedrig (1–10 ST)'
@@ -113,7 +113,7 @@ annotate view ZC_CS03R_WH_MASTER with
   @EndUserText.label: 'Ausverkauft'
   @UI.lineItem: [ {
     position: 60,
-    cssDefault: { width: '16%' }
+    cssDefault: { width: '12%' }
   } ]
   @UI.dataPoint: {
     title: 'Ausverkauft'

@@ -307,6 +307,8 @@ etag master LocalLastChangedAt
     determine action checkStock
     executed on field Itemid, field FactoryWarehouse, field Quantity
     affects messages;
+
+    field FactoryWarehouse affects $self;
   }
 
   field ( readonly ) Unit;

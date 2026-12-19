@@ -67,6 +67,18 @@ annotate view ZC_CS03R_ORDERITEMS with
   @UI.identification: [ { position: 55 , label: 'Warehouse'} ]
   FactoryWarehouse;
 
+  @EndUserText.label: 'Lagerverwaltung'
+  @UI.identification: [ {
+    position: 56,
+    label: 'Lagerverwaltung',
+    type: #WITH_URL,
+    url: 'WarehousePreviewUrl'
+  } ]
+  WarehouseLinkText;
+
+  @UI.hidden: true
+  WarehousePreviewUrl;
+
   @EndUserText.label: 'Menge'
   @UI.identification: [{ position: 60, label: 'Menge' }]
   @UI.lineItem: [{ position: 60, label: 'Menge' }]
