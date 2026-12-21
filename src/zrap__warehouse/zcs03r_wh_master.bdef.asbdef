@@ -15,9 +15,9 @@ etag master LocalLastChangedAt
 
   field ( readonly : update ) FactoryWarehouse;
   field ( readonly ) CreatedBy, CreatedAt,
-                     LocalLastChangedBy, LocalLastChangedAt, LastChangedAt;
+  LocalLastChangedBy, LocalLastChangedAt, LastChangedAt;
 
-  association _Stock { internal create; with draft; }
+  association _Stock { create; with draft; }
 
   draft action Edit;
   draft action Activate optimized;
@@ -29,15 +29,15 @@ etag master LocalLastChangedAt
   }
 
   mapping for zcs03_warehouse
-  {
-    FactoryWarehouse   = factory_warehouse;
-    City               = city;
-    CreatedBy          = created_by;
-    CreatedAt          = created_at;
-    LocalLastChangedBy = local_last_changed_by;
-    LocalLastChangedAt = local_last_changed_at;
-    LastChangedAt      = last_changed_at;
-  }
+    {
+      FactoryWarehouse   = factory_warehouse;
+      City               = city;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      LocalLastChangedBy = local_last_changed_by;
+      LocalLastChangedAt = local_last_changed_at;
+      LastChangedAt      = last_changed_at;
+    }
 }
 
 define behavior for ZCS03R_WH_STOCK alias Stock
@@ -50,9 +50,12 @@ etag master LocalLastChangedAt
   update;
   internal delete;
 
-  field ( readonly : update ) Matid;
-  field ( readonly ) FactoryWarehouse, UnitMeas, CreatedBy, CreatedAt, LocalLastChangedBy,
-                     LocalLastChangedAt, LastChangedAt;
+  field ( mandatory : create, readonly : update )
+  Matid, UnitMeas;
+
+  field ( readonly )
+  FactoryWarehouse, CreatedBy, CreatedAt,
+  LocalLastChangedBy, LocalLastChangedAt;
 
   association _Warehouse { with draft; }
   validation ValidateQuantity on save
@@ -62,15 +65,15 @@ etag master LocalLastChangedAt
   }
 
   mapping for zexam03_acmat
-  {
-    Matid              = matid;
-    FactoryWarehouse   = factory_warehouse;
-    QuantWarehouse     = quant_warehouse;
-    UnitMeas           = unit_meas;
-    CreatedBy          = created_by;
-    CreatedAt          = created_at;
-    LocalLastChangedBy = local_last_changed_by;
-    LocalLastChangedAt = local_last_changed_at;
-    LastChangedAt      = last_changed_at;
-  }
+    {
+      Matid              = matid;
+      FactoryWarehouse   = factory_warehouse;
+      QuantWarehouse     = quant_warehouse;
+      UnitMeas           = unit_meas;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      LocalLastChangedBy = local_last_changed_by;
+      LocalLastChangedAt = local_last_changed_at;
+      LastChangedAt      = last_changed_at;
+    }
 }

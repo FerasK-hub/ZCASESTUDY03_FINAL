@@ -1,0 +1,34 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Artikelbild',
+  typeNamePlural: 'Artikelbilder',
+  title: { value: 'FileName' }
+}
+annotate view ZC_CS03R_ART_UPLOAD with
+{
+  @UI.facet: [ { id: 'Upload', type: #IDENTIFICATION_REFERENCE,
+                 label: 'Bild hochladen', position: 10 } ]
+  @UI.hidden: true
+  ImageUuid;
+
+  @UI.hidden: true
+  OwnerItemid;
+
+  @EndUserText.label: 'Dateiname'
+  @UI.lineItem: [ { position: 10 } ]
+  FileName;
+
+  @EndUserText.label: 'Bilddatei'
+  @UI.identification: [
+    { position: 10 },
+    { position: 20, type: #FOR_ACTION, dataAction: 'SetProductImage',
+      label: 'Als Produktbild verwenden' }
+  ]
+  ImageData;
+
+  @UI.hidden: true
+  MimeType;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

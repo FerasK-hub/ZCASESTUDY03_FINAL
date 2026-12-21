@@ -123,6 +123,7 @@ CLASS zcl_cs03_currency IMPLEMENTATION.
       ENDTRY.
     ENDIF.
 
+**********************************************************************
     TRY.
         DATA(lv_amount) = CONV decfloat34( iv_amount ) * rs_result-rate.
         DATA(lv_rounded) = round(

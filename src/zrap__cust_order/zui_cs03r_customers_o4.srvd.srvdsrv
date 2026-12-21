@@ -15,4 +15,5 @@ define service ZUI_CS03R_CUSTOMERS_O4
   expose ZCS03VH_POSTCODE;
   expose ZCS03VH_CURRENCY;
   expose ZCS03VH_WAREHOUSE;
+  expose ZCS03I_ART_IMG;
 }

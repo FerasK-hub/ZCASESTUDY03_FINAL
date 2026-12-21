@@ -96,7 +96,6 @@ annotate view ZC_CS03R_CUSTOMERS with
 
   @EndUserText.label: 'Internetadresse'
   @UI.fieldGroup: [ { qualifier: 'Communication', position: 40, label: 'Internetadresse' } ]
-  @UI.selectionField: [ { position: 50 } ]
   Url;
 
   @EndUserText.label: 'Sprache'

@@ -1,0 +1,10 @@
+@EndUserText.label: 'New Access Control'
+@MappingRole: true
+define role ZCS03R_CUSTOMERS {
+     grant select on ZCS03R_CUSTOMERS
+    where ( Postcode ) = aspect pfcg_auth(
+      ZCS3PCODE,
+      ZPCODEZC3,
+      ACTVT = '03'
+    );
+}

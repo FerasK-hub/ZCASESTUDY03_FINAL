@@ -16,6 +16,8 @@
 annotate view ZC_CS03R_WH_MASTER with
 {
   @UI.facet: [
+  { id: 'ArticleManagement', purpose: #HEADER, type: #FIELDGROUP_REFERENCE,
+  position: 50, targetQualifier: 'ArticleManagement', label: 'Artikelverwaltung' },
     {
       id: 'KpiArticleCount',
       purpose: #HEADER,
@@ -119,4 +121,14 @@ annotate view ZC_CS03R_WH_MASTER with
     title: 'Ausverkauft'
   }
   EmptyCount;
+
+  @UI.lineItem: [ { position: 70, importance: #HIGH,
+  type: #WITH_URL, url: 'ArticleAdminUrl', label: 'Artikelverwaltung' } ]
+  @UI.fieldGroup: [ { qualifier: 'ArticleManagement', position: 10,
+    type: #WITH_URL, url: 'ArticleAdminUrl', label: 'Artikelverwaltung' } ]
+  ArticleAdminText;
+
+  @UI.hidden: true
+  ArticleAdminUrl;
+
 }

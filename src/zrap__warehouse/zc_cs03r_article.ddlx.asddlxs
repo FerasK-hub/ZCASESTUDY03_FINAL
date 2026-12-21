@@ -1,0 +1,42 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Artikel',
+  typeNamePlural: 'Artikel',
+  title: { type: #STANDARD, value: 'Itemdescription' },
+  description: { value: 'Itemid' },
+  imageUrl: 'ImageUrl'
+}
+annotate view ZC_CS03R_ARTICLE with
+{
+  @UI.facet: [
+    { id: 'General', type: #IDENTIFICATION_REFERENCE,
+      label: 'Artikelstammdaten', position: 10 },
+    { id: 'Images', type: #LINEITEM_REFERENCE,
+      label: 'Artikelbilder', targetElement: '_Images', position: 20 }
+  ]
+  @EndUserText.label: 'Artikelnummer'
+  @UI.lineItem: [ { position: 20 } ]
+  @UI.identification: [
+    { position: 10 },
+    { position: 30, type: #FOR_ACTION, dataAction: 'AssignWarehouse',
+      label: 'Lager zuordnen' }
+  ]
+  @UI.selectionField: [ { position: 10 } ]
+  Itemid;
+
+  @EndUserText.label: 'Artikelbezeichnung'
+  @UI.lineItem: [ { position: 30 } ]
+  @UI.identification: [ { position: 20 } ]
+  Itemdescription;
+
+  @EndUserText.label: 'Produktbild'
+  @UI.lineItem: [ { position: 10 } ]
+  ImageUrl;
+
+  @UI.hidden: true
+  ImageUuid;
+  @UI.hidden: true
+  LocalLastChangedAt;
+  @UI.hidden: true
+  LastChangedAt;
+}

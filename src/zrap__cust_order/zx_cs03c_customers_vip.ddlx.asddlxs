@@ -1,0 +1,16 @@
+@Metadata.layer: #CUSTOMER
+annotate entity ZC_CS03R_CUSTOMERS with
+{
+  @EndUserText.label: 'VIP-Kunde'  
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 51, label: 'VIP-Kunde' } ]
+  @UI.selectionField: [ {
+  position: 50
+  } ]
+  @UI.lineItem: [{
+    position: 61,
+    label: 'VIP-Kunde'
+  }]
+  ZZVip;
+
+
+}

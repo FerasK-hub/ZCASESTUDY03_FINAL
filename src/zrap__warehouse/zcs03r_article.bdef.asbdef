@@ -1,0 +1,72 @@
+managed implementation in class zbp_cs03r_article unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZCS03R_ARTICLE alias Article
+persistent table zcs03_article
+draft table zcs03_d_art
+lock master total etag LastChangedAt
+authorization master ( none )
+etag master LocalLastChangedAt
+{
+  create;
+  update;
+
+  field ( mandatory : create, readonly : update ) Itemid;
+  field ( mandatory ) Itemdescription;
+  field ( readonly ) ImageUuid, ImageUrl, LocalLastChangedAt, LastChangedAt;
+
+  association _Images { create; with draft; }
+  determination BuildImageUrl on modify { create; field ImageUuid, ImageUrl; }
+  action ( features : instance ) AssignWarehouse
+    parameter ZCS03A_ART_WH result [1] $self;
+
+  draft action Edit;
+  draft action Activate;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for zcs03_article
+  {
+    Itemid             = itemid;
+    Itemdescription    = itemdescription;
+    ImageUuid          = image_uuid;
+    ImageUrl           = image_url;
+    LocalLastChangedAt = local_last_changed_at;
+    LastChangedAt      = last_changed_at;
+  }
+}
+
+define behavior for ZCS03R_ART_UPLOAD alias Image
+persistent table zcs03_art_img
+draft table zcs03_d_artimg
+lock dependent by _Article
+authorization dependent by _Article
+etag master LocalLastChangedAt
+{
+  update;
+
+  field ( readonly, numbering : managed ) ImageUuid;
+  field ( readonly ) OwnerItemid, LocalLastChangedAt;
+
+  association _Article { with draft; }
+  action SetProductImage result [1] $self;
+  determination SelectUploadedImage on modify { field ImageData; }
+
+  side effects
+  {
+    field ImageData affects field _Article.ImageUuid, field _Article.ImageUrl;
+    action SetProductImage affects field _Article.ImageUuid, field _Article.ImageUrl;
+  }
+
+  mapping for zcs03_art_img
+  {
+    ImageUuid          = image_uuid;
+    OwnerItemid         = owner_itemid;
+    FileName           = file_name;
+    MimeType           = mime_type;
+    ImageData          = image_data;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}

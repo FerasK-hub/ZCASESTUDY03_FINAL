@@ -1,0 +1,26 @@
+projection;
+strict ( 2 );
+use draft;
+use side effects;
+
+define behavior for ZC_CS03R_ARTICLE alias Article
+use etag
+{
+  use create;
+  use update;
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+  use action AssignWarehouse;
+  use association _Images { create; with draft; }
+}
+
+define behavior for ZC_CS03R_ART_UPLOAD alias Image
+use etag
+{
+  use update;
+  use action SetProductImage;
+  use association _Article { with draft; }
+}
