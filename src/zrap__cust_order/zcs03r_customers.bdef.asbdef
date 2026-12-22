@@ -4,6 +4,7 @@ strict ( 2 );
 with draft;
 
 define behavior for ZCS03R_CUSTOMERS
+with additional save
 persistent table zcs03_customers
 draft table zcs03_d_cust
 late numbering
@@ -88,6 +89,8 @@ etag master LocalLastChangedAt
     affects field SalesVolume, field SalesVolumeTarget, field ChangeRateDate, messages;
 
     action cancelOrders affects entity _Orders, messages;
+
+    action createInvoices affects $self, messages;
   }
 
   field ( readonly ) SalesVolume, SalesVolumeTarget;
@@ -148,6 +151,7 @@ etag master LocalLastChangedAt
     default function GetDefaultsForShowStatistics;
   }
 
+  action ( authorization : update ) createInvoices;
 
 
   mapping for zcs03_customers

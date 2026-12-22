@@ -31,6 +31,22 @@ CLASS zcl_cs03_order_pdf DEFINITION
                 cx_sy_conversion_codepage cx_sy_codepage_converter_init
                 cx_parameter_invalid_range cx_sy_open_sql_db.
 
+    CLASS-METHODS can_create_invoice
+      IMPORTING iv_customerid     TYPE zcs03_customers-customerid
+                iv_orderid        TYPE zcs03_custorders-orderid
+      RETURNING VALUE(rv_allowed) TYPE abap_bool.
+
+    CLASS-METHODS prepare_invoice
+      IMPORTING iv_customerid     TYPE zcs03_customers-customerid
+                iv_orderid        TYPE zcs03_custorders-orderid
+      RETURNING VALUE(ro_invoice) TYPE REF TO zcl_cs03_order_pdf.
+
+    METHODS persist_prepared_invoice
+      RETURNING VALUE(rs_invoice) TYPE zcs03_invoice
+      RAISING   cx_nr_object_not_found cx_number_ranges
+                cx_sy_conversion_codepage cx_sy_codepage_converter_init
+                cx_parameter_invalid_range cx_sy_open_sql_db.
+
   PRIVATE SECTION.
     TYPES tt_lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
     TYPES: BEGIN OF ty_invoice_document,
@@ -38,6 +54,7 @@ CLASS zcl_cs03_order_pdf DEFINITION
              lines   TYPE tt_lines,
            END OF ty_invoice_document.
     CONSTANTS lc_rows_per_page TYPE i VALUE 44.
+    DATA ms_prepared_invoice TYPE ty_invoice_document.
 
     CLASS-METHODS build_invoice_document
       IMPORTING iv_customerid      TYPE zcs03_customers-customerid
@@ -113,17 +130,8 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
     SELECT SINGLE FROM zcs03_invoice
       FIELDS pdf_data
       WHERE customerid = @iv_customerid AND orderid = @iv_orderid
+        AND invoice_no <> '0000000000'
       INTO @rv_pdf.
-    IF sy-subrc = 0.
-      RETURN.
-    ENDIF.
-
-    DATA(ls_document) = build_invoice_document(
-      iv_customerid = iv_customerid
-      iv_orderid    = iv_orderid ).
-    IF ls_document-lines IS NOT INITIAL.
-      rv_pdf = render_pdf( it_lines = ls_document-lines iv_invoice = abap_true ).
-    ENDIF.
   ENDMETHOD.
 
   METHOD create_invoices_for_customer.
@@ -136,36 +144,38 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA lt_orderids TYPE STANDARD TABLE OF zcs03_custorders-orderid WITH EMPTY KEY.
-    SELECT FROM zcs03r_custorders
-      FIELDS Orderid
-      WHERE Customerid = @lv_customerid AND Status <> 'BS'
-      ORDER BY Orderid
-      INTO TABLE @lt_orderids.
+    " Ausschliesslich bereits ausgestellte Rechnungen aus der Rechnungstabelle.
+    SELECT FROM zcs03_invoice
+      FIELDS orderid, invoice_no, pdf_lines
+      WHERE customerid = @lv_customerid AND invoice_no <> '0000000000'
+      ORDER BY invoice_no
+      INTO TABLE @DATA(lt_invoices).
+
+    IF lt_invoices IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    IF lines( lt_invoices ) = 1.
+      DATA(ls_single_invoice) = lt_invoices[ 1 ].
+      SELECT SINGLE FROM zcs03_invoice
+        FIELDS pdf_data
+        WHERE customerid = @lv_customerid AND orderid = @ls_single_invoice-orderid
+        INTO @rv_pdf.
+      RETURN.
+    ENDIF.
 
     DATA lt_all_lines TYPE tt_lines.
     DATA lt_unavailable TYPE tt_lines.
     DATA lt_invoice_lines TYPE tt_lines.
 
-    LOOP AT lt_orderids INTO DATA(lv_orderid).
-      CLEAR lt_invoice_lines.
-      SELECT SINGLE FROM zcs03_invoice
-        FIELDS pdf_lines
-        WHERE customerid = @lv_customerid AND orderid = @lv_orderid
-        INTO @DATA(lv_saved_lines).
-      IF sy-subrc = 0.
-        SPLIT lv_saved_lines AT cl_abap_char_utilities=>newline INTO TABLE lt_invoice_lines.
-      ELSE.
-        DATA(ls_document) = build_invoice_document(
-          iv_customerid = lv_customerid
-          iv_orderid    = lv_orderid ).
-        lt_invoice_lines = ls_document-lines.
-      ENDIF.
-      IF lt_invoice_lines IS INITIAL.
-        APPEND |Bestellung { lv_orderid }| TO lt_unavailable.
+    LOOP AT lt_invoices INTO DATA(ls_invoice).
+      IF ls_invoice-pdf_lines IS INITIAL.
+        APPEND |Rechnung RE-{ ls_invoice-invoice_no }| TO lt_unavailable.
         CONTINUE.
       ENDIF.
 
+      CLEAR lt_invoice_lines.
+      SPLIT ls_invoice-pdf_lines AT cl_abap_char_utilities=>newline INTO TABLE lt_invoice_lines.
       APPEND LINES OF lt_invoice_lines TO lt_all_lines.
 
       " Jede Einzelrechnung endet an einer Seitengrenze.
@@ -176,19 +186,39 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
       ENDDO.
     ENDLOOP.
 
-    IF lt_unavailable IS NOT INITIAL.
-      APPEND |Kundennummer: { lv_customerid }| TO lt_all_lines.
-      APPEND `Für folgende Bestellungen konnte kein Musterbeleg erstellt werden:` TO lt_all_lines.
-      APPEND LINES OF lt_unavailable TO lt_all_lines.
-      APPEND `Bitte Positionen, Währung und gespeicherte Beträge prüfen.` TO lt_all_lines.
+    IF lt_all_lines IS INITIAL.
+      RETURN.
     ENDIF.
 
-    IF lt_all_lines IS INITIAL.
+    IF lt_unavailable IS NOT INITIAL.
       APPEND |Kundennummer: { lv_customerid }| TO lt_all_lines.
-      APPEND `Keine abrechenbaren Bestellungen vorhanden.` TO lt_all_lines.
+      APPEND `Folgende gespeicherte Rechnungen konnten nicht eingebunden werden:` TO lt_all_lines.
+      APPEND LINES OF lt_unavailable TO lt_all_lines.
+      APPEND `Bitte die PDF-Daten in der Rechnungstabelle prüfen.` TO lt_all_lines.
     ENDIF.
 
     rv_pdf = render_pdf( it_lines = lt_all_lines iv_invoice = abap_true ).
+  ENDMETHOD.
+
+  METHOD can_create_invoice.
+    " Reine Pruefung fuer die RAP-Interaktionsphase.
+    DATA(ls_document) = build_invoice_document(
+      iv_customerid = iv_customerid
+      iv_orderid    = iv_orderid ).
+    rv_allowed = xsdbool( ls_document-lines IS NOT INITIAL ).
+  ENDMETHOD.
+
+  METHOD prepare_invoice.
+    " CDS-Zugriffe und DCL-Pruefung ausschliesslich vor der Save-Sequenz.
+    DATA(ls_document) = build_invoice_document(
+      iv_customerid = iv_customerid
+      iv_orderid    = iv_orderid ).
+    IF ls_document-lines IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    ro_invoice = NEW zcl_cs03_order_pdf( ).
+    ro_invoice->ms_prepared_invoice = ls_document.
   ENDMETHOD.
 
   METHOD save_invoice.
@@ -209,11 +239,32 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(ls_document) = build_invoice_document(
+    DATA(lo_invoice) = prepare_invoice(
       iv_customerid = iv_customerid
       iv_orderid    = iv_orderid ).
-    IF ls_document-lines IS INITIAL.
+    IF lo_invoice IS NOT BOUND.
       CLEAR rs_invoice.
+      RETURN.
+    ENDIF.
+
+    rs_invoice = lo_invoice->persist_prepared_invoice( ).
+  ENDMETHOD.
+
+  METHOD persist_prepared_invoice.
+    " Die Instanz enthaelt ausschliesslich zuvor gepruefte Rechnungsdaten.
+    " Ab hier kein CDS-Zugriff mit DCL, damit die Methode im RAP-Save erlaubt ist.
+    IF ms_prepared_invoice-lines IS INITIAL.
+      RETURN.
+    ENDIF.
+    DATA(ls_document) = ms_prepared_invoice.
+    DATA(lv_customerid) = ls_document-invoice-customerid.
+    DATA(lv_orderid) = ls_document-invoice-orderid.
+
+    SELECT SINGLE FROM zcs03_invoice
+      FIELDS *
+      WHERE customerid = @lv_customerid AND orderid = @lv_orderid
+      INTO @rs_invoice.
+    IF sy-subrc = 0.
       RETURN.
     ENDIF.
 
@@ -225,7 +276,7 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
       CLEAR rs_invoice.
       SELECT SINGLE FROM zcs03_invoice
         FIELDS *
-        WHERE customerid = @iv_customerid AND orderid = @iv_orderid
+        WHERE customerid = @lv_customerid AND orderid = @lv_orderid
         INTO @rs_invoice.
       RETURN.
     ENDIF.
@@ -262,13 +313,13 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
 
       CLEANUP.
         DELETE FROM zcs03_invoice
-          WHERE customerid = @iv_customerid AND orderid = @iv_orderid
+          WHERE customerid = @lv_customerid AND orderid = @lv_orderid
             AND invoice_no = @ls_reservation-invoice_no.
     ENDTRY.
 
     IF rs_invoice-invoice_no IS INITIAL.
       DELETE FROM zcs03_invoice
-        WHERE customerid = @iv_customerid AND orderid = @iv_orderid
+        WHERE customerid = @lv_customerid AND orderid = @lv_orderid
           AND invoice_no = @ls_reservation-invoice_no.
     ENDIF.
     " COMMIT bzw. ROLLBACK wird vom Aufrufer ausgefuehrt.
@@ -424,7 +475,7 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
           |0.25 0.30 0.35 rg BT /F1 10 Tf 95 787 Td (Raphael Bohl) Tj ET\n| &&
           |BT /F1 9 Tf 345 809 Td (Schulungsweg 3) Tj ET\n| &&
           |BT /F1 9 Tf 345 795 Td ({ escape_pdf_text( `80331 München` ) }) Tj ET\n| &&
-          |BT /F1 9 Tf 345 781 Td (rafael.buhl@gmx.net) Tj ET\n| &&
+          |BT /F1 9 Tf 345 781 Td (rafael.buhl@sap.net) Tj ET\n| &&
           |0.65 0.72 0.80 RG 42 766 m 553 766 l S\n| &&
           |0.10 0.25 0.45 rg BT /F1 18 Tf 42 740 Td (MUSTERRECHNUNG) Tj ET\n| &&
           |0 0 0 rg BT /F1 10 Tf 14 TL 42 714 Td\n|.

@@ -44,8 +44,10 @@ annotate view ZC_CS03R_CUSTOMERS with
   @UI.identification: [
   { position: 16, type: #FOR_ACTION,
     dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' },
-    { position: 15, type: #FOR_ACTION,
-  dataAction: 'showStatistics', label: 'Statistik anzeigen' }
+  { position: 15, type: #FOR_ACTION,
+  dataAction: 'showStatistics', label: 'Statistik anzeigen' },
+  { position: 17, type: #FOR_ACTION,
+     dataAction: 'createInvoices', label: 'Rechnungen erstellen' }
   ]
   Customerid;
 
@@ -227,12 +229,21 @@ annotate view ZC_CS03R_CUSTOMERS with
   @UI.hidden: true
   StatisticsUrl;
 
+
   @UI.fieldGroup: [ { qualifier: 'Documents', position: 10,
-    label: 'Rechnung', type: #WITH_URL, url: 'OrderPdfUrl' } ]
+    label: 'Rechnungen', type: #WITH_URL, url: 'OrderPdfUrl',
+    hidden: #( HideOrderPdfLink ) } ]
   OrderPdfText;
 
+  @UI.fieldGroup: [ { qualifier: 'Documents', position: 20,
+    label: 'Hinweis', hidden: #( HideOrderPdfHint ) } ]
+  OrderPdfHint;
+
   @UI.hidden: true
-  OrderPdfUrl;
+  HideOrderPdfLink;
+
+  @UI.hidden: true
+  HideOrderPdfHint;
 
 
 }

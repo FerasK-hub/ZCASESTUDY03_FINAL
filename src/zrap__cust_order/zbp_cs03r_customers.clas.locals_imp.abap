@@ -1,4 +1,18 @@
 
+CLASS lcl_cs03_invoice_buffer DEFINITION FINAL.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_request,
+             customerid TYPE zcs03_customers-customerid,
+             orderid    TYPE zcs03_custorders-orderid,
+             document   TYPE REF TO zcl_cs03_order_pdf,
+           END OF ty_request.
+    CLASS-DATA gt_requests TYPE SORTED TABLE OF ty_request
+                           WITH UNIQUE KEY customerid orderid.
+ENDCLASS.
+
+CLASS lcl_cs03_invoice_buffer IMPLEMENTATION.
+ENDCLASS.
+
 CLASS lcl_cs03_totals DEFINITION FINAL.
   PUBLIC SECTION.
     TYPES tt_customer_keys TYPE TABLE FOR READ IMPORT zcs03r_customers.
@@ -610,11 +624,99 @@ CLASS lhc_zcs03r_customers DEFINITION
     METHODS completeSales
       IMPORTING it_keys TYPE tt_sales_keys.
 
-
+    METHODS createInvoices FOR MODIFY
+      IMPORTING keys FOR ACTION zcs03r_customers~createInvoices.
 
 ENDCLASS.
 
 CLASS lhc_zcs03r_customers IMPLEMENTATION.
+
+
+  METHOD createInvoices.
+    LOOP AT keys INTO DATA(ls_key).
+      IF ls_key-%is_draft = if_abap_behv=>mk-on OR ls_key-Customerid IS INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = 'Bitte den Kunden und seine Bestellungen zuerst speichern.' )
+        ) TO reported-zcs03r_customers.
+        CONTINUE.
+      ENDIF.
+
+      " PLZ-DCL der Kunden-CDS beruecksichtigen.
+      SELECT SINGLE FROM zcs03r_customers
+        FIELDS Customerid
+        WHERE Customerid = @ls_key-Customerid
+        INTO @DATA(lv_customerid).
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %tky = ls_key-%tky %fail-cause = if_abap_behv=>cause-unauthorized )
+          TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = 'Kunde nicht gefunden oder keine Berechtigung.' )
+        ) TO reported-zcs03r_customers.
+        CONTINUE.
+      ENDIF.
+
+      DATA lt_orderids TYPE STANDARD TABLE OF zcs03_custorders-orderid WITH EMPTY KEY.
+      SELECT FROM zcs03r_custorders
+        FIELDS Orderid
+        WHERE Customerid = @lv_customerid AND Status <> 'BS'
+        INTO TABLE @lt_orderids.
+
+      DATA lv_requested TYPE i.
+      DATA lv_invalid TYPE i.
+      CLEAR: lv_requested, lv_invalid.
+
+      LOOP AT lt_orderids INTO DATA(lv_orderid).
+        SELECT SINGLE FROM zcs03_invoice
+          FIELDS invoice_no
+          WHERE customerid = @lv_customerid AND orderid = @lv_orderid
+          INTO @DATA(lv_existing_invoice).
+        IF sy-subrc = 0.
+          CONTINUE.
+        ENDIF.
+
+        DATA(lo_prepared_invoice) = zcl_cs03_order_pdf=>prepare_invoice(
+          iv_customerid = lv_customerid iv_orderid = lv_orderid ).
+        IF lo_prepared_invoice IS NOT BOUND.
+          lv_invalid += 1.
+          CONTINUE.
+        ENDIF.
+
+        INSERT VALUE #( customerid = lv_customerid orderid = lv_orderid
+                        document = lo_prepared_invoice )
+          INTO TABLE lcl_cs03_invoice_buffer=>gt_requests.
+        IF sy-subrc = 0.
+          lv_requested += 1.
+        ENDIF.
+      ENDLOOP.
+
+      IF lv_requested = 0.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-information
+            text = |Keine neuen abrechenbaren Bestellungen. Zu prüfen: { lv_invalid }.| )
+        ) TO reported-zcs03r_customers.
+      ELSEIF lv_invalid > 0.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-warning
+            text = |{ lv_invalid } Bestellungen sind nicht abrechenbar und wurden übersprungen.| )
+        ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+
+
 
   METHOD GetDefaultsForOrders.
 
@@ -1208,6 +1310,11 @@ CLASS lsc_zcs03r_customers DEFINITION
   PROTECTED SECTION.
     METHODS adjust_numbers REDEFINITION.
     METHODS cleanup_finalize REDEFINITION.
+
+    METHODS save_modified REDEFINITION.
+
+
+
 ENDCLASS.
 
 CLASS lsc_zcs03r_customers IMPLEMENTATION.
@@ -1505,7 +1612,55 @@ CLASS lsc_zcs03r_customers IMPLEMENTATION.
 
   METHOD cleanup_finalize.
     " Kein eigener statischer Puffer vorhanden, daher nichts zu bereinigen.
+    CLEAR lcl_cs03_invoice_buffer=>gt_requests.
   ENDMETHOD.
+
+
+
+  METHOD save_modified.
+    LOOP AT lcl_cs03_invoice_buffer=>gt_requests INTO DATA(ls_invoice_request)
+      GROUP BY ( customerid = ls_invoice_request-customerid ) INTO DATA(ls_invoice_group).
+
+      DATA lv_invoices_saved TYPE i.
+      DATA lv_invoices_failed TYPE i.
+      CLEAR: lv_invoices_saved, lv_invoices_failed.
+
+      LOOP AT GROUP ls_invoice_group INTO DATA(ls_invoice_order).
+        TRY.
+            DATA(ls_saved_invoice) = ls_invoice_order-document->persist_prepared_invoice( ).
+            IF ls_saved_invoice-invoice_no IS NOT INITIAL.
+              lv_invoices_saved += 1.
+            ELSE.
+              lv_invoices_failed += 1.
+            ENDIF.
+          CATCH cx_root.
+            lv_invoices_failed += 1.
+        ENDTRY.
+      ENDLOOP.
+
+      IF lv_invoices_failed = 0.
+        APPEND VALUE #(
+          %key-Customerid = ls_invoice_group-customerid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-success
+            text = |{ lv_invoices_saved } Rechnungen gespeichert. PDF-Download verfügbar.| )
+        ) TO reported-zcs03r_customers.
+      ELSE.
+        APPEND VALUE #(
+          %key-Customerid = ls_invoice_group-customerid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-warning
+            text = |{ lv_invoices_saved } Rechnungen gespeichert, { lv_invoices_failed } konnten nicht erstellt werden.| )
+        ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+
+    CLEAR lcl_cs03_invoice_buffer=>gt_requests.
+  ENDMETHOD.
+
+
+
+
 
 ENDCLASS.
 

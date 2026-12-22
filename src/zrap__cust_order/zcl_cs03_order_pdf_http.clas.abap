@@ -17,6 +17,7 @@ CLASS zcl_cs03_order_pdf_http IMPLEMENTATION.
 
 
 
+
   METHOD if_http_service_extension~handle_request.
     TRY.
         response->set_header_field( i_name = 'Cache-Control' i_value = 'no-store' ).
@@ -65,7 +66,11 @@ CLASS zcl_cs03_order_pdf_http IMPLEMENTATION.
 
         IF lv_pdf IS INITIAL.
           response->set_status( i_code = 404 i_reason = 'Not Found' ).
-          response->set_text( 'Dokument nicht verfügbar. Kunde, Bestellung, Berechtigung und Bestellbeträge prüfen.' ).
+          IF lv_document = 'invoices' OR lv_orderid IS NOT INITIAL.
+            response->set_text( 'Keine gespeicherte Rechnung verfügbar. Bitte zuerst „Rechnungen erstellen“ ausführen und die Berechtigung prüfen.' ).
+          ELSE.
+            response->set_text( 'Dokument nicht verfügbar. Bitte Kundennummer und Berechtigung prüfen.' ).
+          ENDIF.
           RETURN.
         ENDIF.
 
@@ -81,6 +86,8 @@ CLASS zcl_cs03_order_pdf_http IMPLEMENTATION.
         response->set_status( i_code = 500 i_reason = 'PDF generation failed' ).
     ENDTRY.
   ENDMETHOD.
+
+
 
 
 
