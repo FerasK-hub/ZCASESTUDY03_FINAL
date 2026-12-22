@@ -34,8 +34,13 @@ annotate view ZC_CS03R_CUSTOMERS with
   ]
   @EndUserText.label: 'Kundennummer'
   @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ]
-  @UI.lineItem: [ { position: 10, label: 'Kundennummer' } ]
+  @UI.lineItem: [ { position: 10, label: 'Kundennummer' }, { position: 15, type: #FOR_ACTION,
+    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' } ]
   @UI.selectionField: [ { position: 10 } ]
+  @UI.identification: [
+  { position: 15, type: #FOR_ACTION,
+    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' }
+  ]
   Customerid;
 
   @EndUserText.label: 'Firmenname'
@@ -95,7 +100,8 @@ annotate view ZC_CS03R_CUSTOMERS with
   Email;
 
   @EndUserText.label: 'Internetadresse'
-  @UI.fieldGroup: [ { qualifier: 'Communication', position: 40, label: 'Internetadresse' } ]
+  @UI.fieldGroup: [ { qualifier: 'Communication', position: 40, label: 'Internetadresse' ,   type: #WITH_URL,
+    url: 'Url'} ]
   Url;
 
   @EndUserText.label: 'Sprache'

@@ -87,6 +87,7 @@ etag master LocalLastChangedAt
     executed on entity _Orders
     affects field SalesVolume, field SalesVolumeTarget, field ChangeRateDate, messages;
 
+    action cancelOrders affects entity _Orders, messages;
   }
 
   field ( readonly ) SalesVolume, SalesVolumeTarget;
@@ -140,6 +141,7 @@ etag master LocalLastChangedAt
     validation validateConversion;
   }
 
+  action ( authorization : update ) cancelOrders result [1] $self;
 
   mapping for zcs03_customers
     {

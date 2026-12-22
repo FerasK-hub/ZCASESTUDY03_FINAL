@@ -308,6 +308,30 @@
      <MSGNR>051</MSGNR>
      <TEXT>Die Beträge konnten noch nicht vollständig berechnet werden.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>052</MSGNR>
+     <TEXT>Kunde oder Bestellungen konnten nicht gelesen werden.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>053</MSGNR>
+     <TEXT>Die Stornierung konnte nicht vollständig ausgeführt werden.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>054</MSGNR>
+     <TEXT>Stornierte Bestellungen: &amp;1.</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_IMPLOG</ARBGB>
+     <MSGNR>055</MSGNR>
+     <TEXT>Stornierte Bestellungen: &amp;1. Bitte speichern.</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

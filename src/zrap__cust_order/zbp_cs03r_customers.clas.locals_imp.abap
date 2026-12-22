@@ -600,6 +600,8 @@ PRIVATE SECTION.
      keys FOR zcs03r_customers~validateHierarchy.
   METHODS GetDefaultsForOrders FOR READ
      keys FOR FUNCTION zcs03r_customers~GetDefaultsForOrders RESULT result.
+  METHODS cancelOrders FOR MODIFY
+    keys FOR ACTION ZCS03R_CUSTOMERS~cancelOrders RESULT result.
 
   METHODS completeSales
     IMPORTING it_keys TYPE tt_sales_keys.
@@ -931,6 +933,98 @@ METHOD validateHierarchy.
     ENDIF.
   ENDLOOP.
 ENDMETHOD.
+
+
+
+  METHOD cancelOrders.
+  DATA lt_updates TYPE TABLE FOR UPDATE zcs03r_custorders.
+
+  LOOP AT keys INTO DATA(ls_key).
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers BY \_Orders
+        FIELDS ( Status )
+        WITH VALUE #( ( %tky = ls_key-%tky ) )
+        RESULT DATA(lt_orders)
+        FAILED DATA(ls_read_failed).
+
+    IF ls_read_failed IS NOT INITIAL.
+      APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+      APPEND VALUE #(
+        %tky = ls_key-%tky
+        %msg = new_message(
+          id = 'ZCS03_IMPLOG'
+          number = '052'
+          severity = if_abap_behv_message=>severity-error )
+      ) TO reported-zcs03r_customers.
+      CONTINUE.
+    ENDIF.
+
+    lt_updates = VALUE #( FOR ls_order IN lt_orders
+      WHERE ( Status <> 'BS' )
+      ( %tky = ls_order-%tky Status = 'BS' ) ).
+
+    IF lt_updates IS NOT INITIAL.
+      MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
+        ENTITY zcs03r_custorders
+          UPDATE FIELDS ( Status ) WITH lt_updates
+        FAILED DATA(ls_update_failed)
+        REPORTED DATA(ls_update_reported).
+
+      APPEND LINES OF ls_update_reported-zcs03r_custorders
+        TO reported-zcs03r_custorders.
+      APPEND LINES OF ls_update_reported-zcs03r_customers
+        TO reported-zcs03r_customers.
+
+      IF ls_update_failed IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message(
+            id = 'ZCS03_IMPLOG'
+            number = '053'
+            severity = if_abap_behv_message=>severity-error )
+        ) TO reported-zcs03r_customers.
+        CONTINUE.
+      ENDIF.
+    ENDIF.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        ALL FIELDS WITH VALUE #( ( %tky = ls_key-%tky ) )
+        RESULT DATA(lt_customers)
+        FAILED DATA(ls_customer_failed).
+
+    IF ls_customer_failed IS NOT INITIAL OR lt_customers IS INITIAL.
+      APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+      APPEND VALUE #(
+        %tky = ls_key-%tky
+        %msg = new_message(
+          id = 'ZCS03_IMPLOG'
+          number = '052'
+          severity = if_abap_behv_message=>severity-error )
+      ) TO reported-zcs03r_customers.
+      CONTINUE.
+    ENDIF.
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      APPEND VALUE #(
+        %tky = ls_customer-%tky
+        %param = ls_customer
+      ) TO result.
+    ENDLOOP.
+
+    APPEND VALUE #(
+      %tky = ls_key-%tky
+      %msg = new_message(
+        id = 'ZCS03_IMPLOG'
+        number = COND #( WHEN ls_key-%is_draft = if_abap_behv=>mk-on
+                         THEN '055' ELSE '054' )
+        severity = if_abap_behv_message=>severity-success
+       v1 = CONV symsgv( lines( lt_updates ) ) )
+    ) TO reported-zcs03r_customers.
+  ENDLOOP.
+ENDMETHOD.
+
 
 
 ENDCLASS.
