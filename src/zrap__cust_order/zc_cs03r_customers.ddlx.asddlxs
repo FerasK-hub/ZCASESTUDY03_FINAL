@@ -34,12 +34,17 @@ annotate view ZC_CS03R_CUSTOMERS with
   ]
   @EndUserText.label: 'Kundennummer'
   @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ]
-  @UI.lineItem: [ { position: 10, label: 'Kundennummer' }, { position: 15, type: #FOR_ACTION,
-    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' } ]
+  @UI.lineItem: [ { position: 10, label: 'Kundennummer' },
+  { position: 16, type: #FOR_ACTION,
+    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' },
+    { position: 15, type: #FOR_ACTION,
+  dataAction: 'showStatistics', label: 'Statistik anzeigen' } ]
   @UI.selectionField: [ { position: 10 } ]
   @UI.identification: [
-  { position: 15, type: #FOR_ACTION,
-    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' }
+  { position: 16, type: #FOR_ACTION,
+    dataAction: 'cancelOrders', label: 'Alle Bestellungen stornieren' },
+    { position: 15, type: #FOR_ACTION,
+  dataAction: 'showStatistics', label: 'Statistik anzeigen' }
   ]
   Customerid;
 
@@ -208,5 +213,18 @@ annotate view ZC_CS03R_CUSTOMERS with
 
   @UI.hidden: true
   WarehouseUrl;
+
+  @UI.fieldGroup: [ {
+  qualifier: 'RelatedApps',
+  position: 40,
+  label: 'Statistik-Konfiguration',
+  type: #WITH_URL,
+  url: 'StatisticsUrl'
+  } ]
+  StatisticsText;
+
+  @UI.hidden: true
+  StatisticsUrl;
+
 
 }
