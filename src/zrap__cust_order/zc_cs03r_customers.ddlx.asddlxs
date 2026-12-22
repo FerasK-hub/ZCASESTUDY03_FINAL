@@ -8,6 +8,7 @@
 annotate view ZC_CS03R_CUSTOMERS with
 {
   @UI.facet: [
+  { id: 'Documents', label: 'Dokumente', purpose: #HEADER,  position: 60, type: #FIELDGROUP_REFERENCE, targetQualifier: 'Documents' },
     { id: 'SalesHeader', purpose: #HEADER, position: 10, type: #DATAPOINT_REFERENCE, targetQualifier: 'SalesHeader' },
     { id: 'TargetSalesHeader', purpose: #HEADER, position: 20, type: #DATAPOINT_REFERENCE, targetQualifier: 'TargetSalesHeader' },
     { id: 'OrderCountHeader', purpose: #HEADER, position: 30, type: #DATAPOINT_REFERENCE, targetQualifier: 'OrderCountHeader' },
@@ -225,6 +226,13 @@ annotate view ZC_CS03R_CUSTOMERS with
 
   @UI.hidden: true
   StatisticsUrl;
+
+  @UI.fieldGroup: [ { qualifier: 'Documents', position: 10,
+    label: 'Rechnung', type: #WITH_URL, url: 'OrderPdfUrl' } ]
+  OrderPdfText;
+
+  @UI.hidden: true
+  OrderPdfUrl;
 
 
 }

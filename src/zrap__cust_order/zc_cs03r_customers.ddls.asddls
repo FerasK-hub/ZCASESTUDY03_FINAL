@@ -234,6 +234,12 @@ define root view entity ZC_CS03R_CUSTOMERS
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
   virtual StatisticsUrl   : abap.char(1024),
 
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
+  virtual OrderPdfText    : abap.char(40),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
+  virtual OrderPdfUrl     : abap.char(512),
+
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
           _BaseEntity
