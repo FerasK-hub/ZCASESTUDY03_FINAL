@@ -7,7 +7,7 @@ define abstract entity ZA_CS03_STATPARAM
     qualifier: 'FiscalYearVH',
     useForValidation: true
   }]
-  FiscalYear : abap.int4;
+  FiscalYear : abap.char(4);
 
   @EndUserText.label: 'Ausgabewährung'
   @Consumption.valueHelpDefinition: [{

@@ -604,6 +604,8 @@ CLASS lhc_zcs03r_customers DEFINITION
        keys FOR ACTION zcs03r_customers~cancelOrders RESULT result.
     METHODS showStatistics FOR MODIFY
        keys FOR ACTION zcs03r_customers~showStatistics.
+    METHODS GetDefaultsForShowStatistics FOR READ
+       keys FOR FUNCTION zcs03r_customers~GetDefaultsForShowStatistics RESULT result.
 
     METHODS completeSales
       IMPORTING it_keys TYPE tt_sales_keys.
@@ -1037,8 +1039,6 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
 
 
 
-
-
   METHOD showStatistics.
 
     IF zcl_cs03_stat_auth=>is_allowed( ) = abap_false.
@@ -1093,7 +1093,9 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      IF ls_key-%param-FiscalYear < 1 OR ls_key-%param-FiscalYear > 9999
+      IF ls_key-%param-FiscalYear CN '0123456789'
+         OR ls_key-%param-FiscalYear = '0000'
+         OR ls_key-%param-FiscalYear > lv_today(4)
          OR ls_key-%param-Currency IS INITIAL
          OR ls_key-%param-KeyDate IS INITIAL
          OR ls_key-%param-KeyDate > lv_today
@@ -1115,7 +1117,7 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       TRY.
           DATA(lv_average) = lo_statistics->averageSales(
             iv_customerid = ls_key-Customerid
-            iv_year = ls_key-%param-FiscalYear
+            iv_year = CONV i( ls_key-%param-FiscalYear )
             iv_currency = ls_key-%param-Currency
             iv_key_date = ls_key-%param-KeyDate ).
 
@@ -1125,7 +1127,7 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
             iv_key_date = ls_key-%param-KeyDate ).
 
           DATA(lv_daily) = lo_statistics->daySales(
-            iv_year = ls_key-%param-FiscalYear
+            iv_year = CONV i( ls_key-%param-FiscalYear )
             iv_currency = ls_key-%param-Currency
             iv_key_date = ls_key-%param-KeyDate ).
         CATCH zcx_cs03_statistics INTO DATA(lx_conversion).
@@ -1151,9 +1153,9 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
           number = '001'
           severity = if_abap_behv_message=>severity-information
           v1 = |Kunde { ls_key-Customerid } – GJ { ls_key-%param-FiscalYear } – { ls_key-%param-Currency }|
-          v2 = |{ lv_newline }Durchschnitt: { lv_average DECIMALS = 2 }|
-          v3 = |{ lv_newline }Max. Bestellbetrag: { lv_maximum DECIMALS = 2 }|
-          v4 = |{ lv_newline }Pro Tag (alle Kunden): { lv_daily DECIMALS = 2 }| )
+          v2 = |{ lv_newline }Durchschnitt: { lv_average DECIMALS = 2 NUMBER = USER }|
+          v3 = |{ lv_newline }Max. Bestellbetrag: { lv_maximum DECIMALS = 2 NUMBER = USER }|
+          v4 = |{ lv_newline }Pro Tag (alle Kunden): { lv_daily DECIMALS = 2 NUMBER = USER }| )
       ) TO reported-zcs03r_customers.
 
     ENDLOOP.
@@ -1164,7 +1166,36 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
 
 
 
+  METHOD GetDefaultsForShowStatistics.
+    DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
 
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_customers
+        FIELDS ( Currency CurrencyTarget )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_customers).
+
+    LOOP AT lt_customers INTO DATA(ls_customer).
+      DATA(lv_currency) = ls_customer-CurrencyTarget.
+
+      IF lv_currency <> 'EUR' AND lv_currency <> 'USD'
+         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'.
+        lv_currency = ls_customer-Currency.
+      ENDIF.
+
+      IF lv_currency <> 'EUR' AND lv_currency <> 'USD'
+         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'.
+        lv_currency = 'EUR'.
+      ENDIF.
+
+      APPEND VALUE #(
+        %tky             = ls_customer-%tky
+        %param-FiscalYear = lv_today(4)
+        %param-Currency   = lv_currency
+        %param-KeyDate    = lv_today
+      ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
 
 
 

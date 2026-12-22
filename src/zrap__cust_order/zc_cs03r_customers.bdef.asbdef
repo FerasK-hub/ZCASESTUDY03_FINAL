@@ -45,6 +45,11 @@ use etag
   use action cancelOrders;
 
   use action showStatistics;
+
+  use function GetDefaultsForShowStatistics;
+
+
+
 }
 
 define behavior for ZC_CS03R_CUSTORDERS alias ZcCs03rCustorders
