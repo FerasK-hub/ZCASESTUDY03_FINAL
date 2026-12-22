@@ -9,6 +9,7 @@
 @AccessControl.authorizationCheck: #MANDATORY
 define view entity ZC_CS03R_CUSTORDERS
   as projection on ZCS03R_CUSTORDERS
+
   association [1..1] to ZCS03R_CUSTORDERS as _BaseEntity on  $projection.Customerid = _BaseEntity.Customerid
                                                          and $projection.Orderid    = _BaseEntity.Orderid
 {
@@ -56,7 +57,12 @@ define view entity ZC_CS03R_CUSTORDERS
       },
       useForValidation: true
       }]
+      @ObjectModel.text.element: ['StatusText']
+      @UI.textArrangement: #TEXT_ONLY
       Status,
+      @EndUserText.label: 'Statusbezeichnung'
+      @Semantics.text: true
+      _OrderStatus.StatusText as StatusText,
       @EndUserText: {
         label: 'CURRENCY',
         quickInfo: 'CURRENCY'
@@ -104,5 +110,7 @@ define view entity ZC_CS03R_CUSTORDERS
       LastChangedAt,
       _Customer : redirected to parent ZC_CS03R_CUSTOMERS,
       _Items    : redirected to composition child ZC_CS03R_ORDERITEMS,
-      _BaseEntity
+      _BaseEntity,
+      _OrderStatus
+
 }

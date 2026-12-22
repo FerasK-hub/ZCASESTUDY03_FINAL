@@ -26,6 +26,12 @@
      <MSGNR>003</MSGNR>
      <TEXT>Bitte Geschäftsjahr, Währung und Stichtag prüfen.</TEXT>
     </T100>
+    <T100>
+     <SPRSL>D</SPRSL>
+     <ARBGB>ZCS03_STAT</ARBGB>
+     <MSGNR>004</MSGNR>
+     <TEXT>Keine Berechtigung für die Statistik.</TEXT>
+    </T100>
    </T100>
   </asx:values>
  </asx:abap>

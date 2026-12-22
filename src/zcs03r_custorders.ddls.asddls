@@ -6,6 +6,8 @@ define view entity ZCS03R_CUSTORDERS
   as select from zcs03_custorders
 
   association to parent ZCS03R_CUSTOMERS  as _Customer on $projection.Customerid = _Customer.Customerid
+  
+  association [0..1] to ZCS03VH_ORDERSTATUS as _OrderStatus on $projection.Status = _OrderStatus.Status
 
   composition [0..*] of ZCS03R_ORDERITEMS as _Items
 
@@ -31,6 +33,7 @@ define view entity ZCS03R_CUSTORDERS
       last_changed_at       as LastChangedAt,
 
       _Customer,
-      _Items
+      _Items,
+      _OrderStatus
 
 }

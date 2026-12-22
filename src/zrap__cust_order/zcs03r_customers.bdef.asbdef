@@ -143,7 +143,9 @@ etag master LocalLastChangedAt
 
   action ( authorization : update ) cancelOrders result [1] $self;
 
-  action ( authorization : update ) showStatistics parameter ZA_CS03_STATPARAM;
+  action ( authorization : global ) showStatistics parameter ZA_CS03_STATPARAM;
+
+
 
   mapping for zcs03_customers
     {

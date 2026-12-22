@@ -660,6 +660,14 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_global_authorizations.
+
+    IF requested_authorizations-%action-showStatistics = if_abap_behv=>mk-on.
+      result-%action-showStatistics = COND #(
+        WHEN zcl_cs03_stat_auth=>is_allowed( ) = abap_true
+        THEN if_abap_behv=>auth-allowed
+        ELSE if_abap_behv=>auth-unauthorized ).
+    ENDIF.
+
     " Vorlaeufige Testfreigabe fuer CREATE im Trainingssystem.
     IF requested_authorizations-%create = if_abap_behv=>mk-on.
       result-%create = if_abap_behv=>auth-allowed.
@@ -1030,7 +1038,24 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
 
 
 
+
   METHOD showStatistics.
+
+    IF zcl_cs03_stat_auth=>is_allowed( ) = abap_false.
+      LOOP AT keys INTO DATA(ls_denied_key).
+        APPEND VALUE #( %tky = ls_denied_key-%tky )
+          TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_denied_key-%tky
+          %op-%action-showStatistics = if_abap_behv=>mk-on
+          %msg = new_message(
+            id = 'ZCS03_STAT'
+            number = '004'
+            severity = if_abap_behv_message=>severity-error )
+        ) TO reported-zcs03r_customers.
+      ENDLOOP.
+      RETURN.
+    ENDIF.
 
     DATA lo_statistics TYPE REF TO zif_statistics03.
 
@@ -1134,6 +1159,9 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
     ENDLOOP.
 
   ENDMETHOD.
+
+
+
 
 
 

@@ -6,7 +6,7 @@
 @ObjectModel: {
   supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
-@AccessControl.authorizationCheck: #NOT_ALLOWED
+@AccessControl.authorizationCheck: #CHECK
 define root view entity ZC_CS03R_CUSTOMERS
   provider contract transactional_query
   as projection on ZCS03R_CUSTOMERS

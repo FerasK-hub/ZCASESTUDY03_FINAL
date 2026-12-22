@@ -44,9 +44,15 @@
         <VALUES>
          <item>
           <FIELD>ZPCODEZC3</FIELD>
+          <VALUE>22000-22200</VALUE>
           <VALUES>
            <item>
-            <UUID>6rfgOYo4H+G/qe3Tff1gXA==</UUID>
+            <UUID>imka+WmeH9G/wyZcKYKeNg==</UUID>
+           </item>
+           <item>
+            <UUID>imka+WmeH9G/wyZcKYK+Ng==</UUID>
+            <LOW_VALUE>22000</LOW_VALUE>
+            <HIGH_VALUE>22200</HIGH_VALUE>
            </item>
           </VALUES>
           <TEXT>Flight Reference Scenario: Postal Code</TEXT>
@@ -57,7 +63,7 @@
           <VALUE>Anzeigen</VALUE>
           <VALUES>
            <item>
-            <UUID>6rfgOYo4H+G/qe3Tff2AXA==</UUID>
+            <UUID>imka+WmeH9G/wyZcKYLeNg==</UUID>
             <LOW_VALUE>03</LOW_VALUE>
            </item>
           </VALUES>
@@ -70,13 +76,6 @@
       </AUTH_ITEM>
      </item>
     </AUTH>
-    <RTYPES>
-     <item>
-      <ID>ZCS3PCODE_RT</ID>
-      <TEXT>PLZ-Einschränkung Team 3</TEXT>
-      <READ_ACCESS>X</READ_ACCESS>
-     </item>
-    </RTYPES>
     <PUBLISH_STATUS>p</PUBLISH_STATUS>
     <RTYPE_MIG_STATUS>3</RTYPE_MIG_STATUS>
    </SIA6>
