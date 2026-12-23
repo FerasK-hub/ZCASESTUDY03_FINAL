@@ -1,0 +1,50 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Musterrechnung',
+  typeNamePlural: 'Musterrechnungen',
+  title: { type: #STANDARD, value: 'InvoiceNo' }
+}
+annotate view ZCS03I_INVOICE with
+{
+  @UI.hidden: true
+  Customerid;
+
+  @UI.lineItem: [ { position: 20, label: 'Bestellung' } ]
+  Orderid;
+
+  @UI.lineItem: [ { position: 10, label: 'Rechnungsnummer', importance: #HIGH } ]
+  InvoiceNo;
+
+  @UI.lineItem: [ { position: 30, label: 'Rechnungsdatum' } ]
+  InvoiceDate;
+
+  @UI.hidden: true
+  Postcode;
+
+  @UI.hidden: true
+  Currency;
+
+  @UI.lineItem: [ { position: 40, label: 'Netto' } ]
+  NetAmount;
+
+  @UI.lineItem: [ { position: 50, label: 'MwSt.' } ]
+  VatAmount;
+
+  @UI.lineItem: [ { position: 60, label: 'Rechnungsbetrag', importance: #HIGH } ]
+  GrossAmount;
+
+  @UI.lineItem: [ { position: 80, label: 'Erstellt von' } ]
+  CreatedBy;
+
+  @UI.lineItem: [ { position: 90, label: 'Erstellt am' } ]
+  CreatedAt;
+
+  @UI.hidden: true
+  FileName;
+
+  @UI.hidden: true
+  MimeType;
+
+  @UI.lineItem: [ { position: 70, label: 'PDF', importance: #HIGH } ]
+  PdfData;
+}

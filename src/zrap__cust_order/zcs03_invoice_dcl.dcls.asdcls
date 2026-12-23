@@ -1,0 +1,6 @@
+@EndUserText.label: 'Kundenberechtigung fuer gespeicherte Rechnungen'
+@MappingRole: true
+define role ZCS03_INVOICE_DCL {
+  grant select on ZCS03I_INVOICE
+    where inheriting conditions from entity ZCS03R_CUSTOMERS;
+}

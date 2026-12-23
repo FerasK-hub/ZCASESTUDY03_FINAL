@@ -19,4 +19,5 @@ define service ZUI_CS03R_CUSTOMERS_O4
   expose ZCS03VH_YEAR;
   expose I_Currency;
   expose ZCS03VH_ORDERSTATUS;
+  expose ZCS03I_INVOICE;
 }

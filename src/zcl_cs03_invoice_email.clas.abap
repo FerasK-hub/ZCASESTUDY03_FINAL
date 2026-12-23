@@ -15,8 +15,8 @@ ENDCLASS.
 CLASS zcl_cs03_invoice_email IMPLEMENTATION.
   METHOD send_for_customer.
     " Ausschliesslich fuer den Schulungstest. Vor dem Export Key entfernen.
-    CONSTANTS lc_api_key TYPE string VALUE ''.
-    CONSTANTS lc_recipient TYPE string VALUE ''.
+    CONSTANTS lc_api_key TYPE string VALUE ''. "API INPUT
+    CONSTANTS lc_recipient TYPE string VALUE ''. "EMAIL INPUT
     CONSTANTS lc_sender TYPE string VALUE 'Team 03 <onboarding@resend.dev>'.
     CONSTANTS lc_test_user TYPE c LENGTH 12 VALUE 'CB9980000039'.
 

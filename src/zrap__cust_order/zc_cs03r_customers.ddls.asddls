@@ -10,7 +10,11 @@
 define root view entity ZC_CS03R_CUSTOMERS
   provider contract transactional_query
   as projection on ZCS03R_CUSTOMERS
+
   association [1..1] to ZCS03R_CUSTOMERS as _BaseEntity on $projection.Customerid = _BaseEntity.Customerid
+
+  association [0..*] to ZCS03I_INVOICE   as _Invoices   on $projection.Customerid = _Invoices.Customerid
+
 {
           @EndUserText: {
             label: 'Kunde',
@@ -257,5 +261,6 @@ define root view entity ZC_CS03R_CUSTOMERS
 
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
-          _BaseEntity
+          _BaseEntity,
+          _Invoices
 }
