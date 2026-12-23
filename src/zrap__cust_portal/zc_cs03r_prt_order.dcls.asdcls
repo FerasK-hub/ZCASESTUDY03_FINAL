@@ -1,0 +1,6 @@
+@EndUserText.label: 'ZC_CS03R_PRT_ORDER'
+@MappingRole: true
+define role ZC_CS03R_PRT_ORDER {
+  grant select on ZC_CS03R_PRT_ORDER
+  where INHERITING CONDITIONS FROM ENTITY ZCS03R_PRT_ORDER REPLACING { ROOT WITH _BaseEntity };
+}
