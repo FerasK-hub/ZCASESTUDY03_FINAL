@@ -12,21 +12,21 @@ CLASS zcl_cs03_portal_http DEFINITION
     CONSTANTS c_cookie_secure TYPE i VALUE 17.
 
     CLASS-METHODS hash_token
-      IMPORTING iv_token TYPE string
+      IMPORTING iv_token       TYPE string
       RETURNING VALUE(rv_hash) TYPE zcs03_port_sess-session_hash
-      RAISING cx_abap_message_digest.
+      RAISING   cx_abap_message_digest.
 
     CLASS-METHODS read_session
-      IMPORTING io_request TYPE REF TO if_web_http_request
+      IMPORTING io_request     TYPE REF TO if_web_http_request
       RETURNING VALUE(rv_hash) TYPE zcs03_port_sess-session_hash
-      RAISING cx_abap_message_digest.
+      RAISING   cx_abap_message_digest.
 
     CLASS-METHODS session_customer
-      IMPORTING iv_hash TYPE zcs03_port_sess-session_hash
+      IMPORTING iv_hash              TYPE zcs03_port_sess-session_hash
       RETURNING VALUE(rv_customerid) TYPE zcs03_port_sess-customerid.
 
     CLASS-METHODS can_open_fiori
-      IMPORTING iv_customerid TYPE zcs03_port_sess-customerid
+      IMPORTING iv_customerid     TYPE zcs03_port_sess-customerid
       RETURNING VALUE(rv_allowed) TYPE abap_bool.
 
     CLASS-METHODS fiori_url
@@ -37,19 +37,19 @@ CLASS zcl_cs03_portal_http DEFINITION
       RETURNING VALUE(rv_allowed) TYPE abap_bool.
 
     CLASS-METHODS login
-      IMPORTING io_request TYPE REF TO if_web_http_request
+      IMPORTING io_request  TYPE REF TO if_web_http_request
                 io_response TYPE REF TO if_web_http_response
                 iv_old_hash TYPE zcs03_port_sess-session_hash
-      RAISING cx_web_message_error cx_abap_message_digest cx_uuid_error.
+      RAISING   cx_web_message_error cx_abap_message_digest cx_uuid_error.
 
     CLASS-METHODS logout
       IMPORTING io_response TYPE REF TO if_web_http_response
-                iv_hash TYPE zcs03_port_sess-session_hash
-      RAISING cx_web_message_error.
+                iv_hash     TYPE zcs03_port_sess-session_hash
+      RAISING   cx_web_message_error.
 
     CLASS-METHODS page
-      IMPORTING iv_customerid TYPE zcs03_port_sess-customerid
-                iv_logout TYPE abap_bool DEFAULT abap_false
+      IMPORTING iv_customerid  TYPE zcs03_port_sess-customerid
+                iv_logout      TYPE abap_bool DEFAULT abap_false
                 iv_auto_logout TYPE abap_bool DEFAULT abap_false
       RETURNING VALUE(rv_html) TYPE string.
 ENDCLASS.
@@ -88,21 +88,24 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
     DATA(lv_now) = utclong_current( ).
 
     SELECT SINGLE FROM zcs03_port_sess
-      FIELDS customerid
+      FIELDS customerid, password_salt
       WHERE session_hash = @iv_hash
         AND sap_user = @sy-uname
         AND expires_at > @lv_now
-      INTO @DATA(lv_customerid).
+      INTO @DATA(ls_session).
 
     IF sy-subrc <> 0.
       RETURN.
     ENDIF.
+
+    DATA(lv_customerid) = ls_session-customerid.
 
     " Konto muss weiterhin aktiv sein.
     SELECT SINGLE FROM zcs03_portal_usr
       FIELDS customerid
       WHERE customerid = @lv_customerid
         AND active = @abap_true
+        AND password_salt = @ls_session-password_salt
       INTO @DATA(lv_active).
 
     IF sy-subrc <> 0.
@@ -200,9 +203,10 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(lv_customerid) = zcl_cs03_portal_auth=>authenticate(
+    DATA(ls_login) = zcl_cs03_portal_auth=>verify_credentials(
       iv_username = io_request->get_form_field( 'username' )
       iv_password = io_request->get_form_field( 'password' ) ).
+    DATA(lv_customerid) = ls_login-customerid.
 
     IF lv_customerid IS INITIAL.
       io_response->set_status( i_code = 400 ).
@@ -225,8 +229,9 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
     DATA(ls_session) = VALUE zcs03_port_sess(
       client       = sy-mandt
       session_hash = hash_token( lv_token )
-      customerid   = lv_customerid
-      sap_user     = sy-uname
+      customerid    = lv_customerid
+      password_salt = ls_login-password_salt
+      sap_user      = sy-uname
       expires_at   = utclong_add( val = lv_now seconds = c_lifetime ) ).
 
     DELETE FROM zcs03_port_sess

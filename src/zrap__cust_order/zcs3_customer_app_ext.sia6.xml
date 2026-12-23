@@ -43,22 +43,6 @@
         <STATUS>U</STATUS>
         <VALUES>
          <item>
-          <FIELD>ZPCODEZC3</FIELD>
-          <VALUE>22000-22200</VALUE>
-          <VALUES>
-           <item>
-            <UUID>imka+WmeH9G/wyZcKYKeNg==</UUID>
-           </item>
-           <item>
-            <UUID>imka+WmeH9G/wyZcKYK+Ng==</UUID>
-            <LOW_VALUE>22000</LOW_VALUE>
-            <HIGH_VALUE>22200</HIGH_VALUE>
-           </item>
-          </VALUES>
-          <TEXT>Flight Reference Scenario: Postal Code</TEXT>
-          <STATUS>U</STATUS>
-         </item>
-         <item>
           <FIELD>ACTVT</FIELD>
           <VALUE>Anzeigen</VALUE>
           <VALUES>
@@ -70,6 +54,22 @@
           <TEXT>Aktivität</TEXT>
           <STATUS>U</STATUS>
           <IS_ACTVT>X</IS_ACTVT>
+         </item>
+         <item>
+          <FIELD>ZPCODEZC3</FIELD>
+          <VALUE>22000-22200</VALUE>
+          <VALUES>
+           <item>
+            <UUID>imka+WmeH9G/wyZcKYK+Ng==</UUID>
+            <LOW_VALUE>22000</LOW_VALUE>
+            <HIGH_VALUE>22200</HIGH_VALUE>
+           </item>
+           <item>
+            <UUID>imka+WmeH9G/wyZcKYKeNg==</UUID>
+           </item>
+          </VALUES>
+          <TEXT>Flight Reference Scenario: Postal Code</TEXT>
+          <STATUS>U</STATUS>
          </item>
         </VALUES>
        </item>

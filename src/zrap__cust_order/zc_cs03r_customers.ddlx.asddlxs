@@ -47,7 +47,9 @@ annotate view ZC_CS03R_CUSTOMERS with
   { position: 15, type: #FOR_ACTION,
   dataAction: 'showStatistics', label: 'Statistik anzeigen' },
   { position: 17, type: #FOR_ACTION,
-     dataAction: 'createInvoices', label: 'Rechnungen erstellen' }
+     dataAction: 'createInvoices', label: 'Rechnungen erstellen' },
+     { position: 18, type: #FOR_ACTION,
+  dataAction: 'setPortalPassword', label: 'Portal-Passwort setzen' }
   ]
   Customerid;
 
@@ -244,6 +246,18 @@ annotate view ZC_CS03R_CUSTOMERS with
 
   @UI.hidden: true
   HideOrderPdfHint;
+
+  @UI.fieldGroup: [{
+    qualifier: 'RelatedApps',
+    position: 50,
+    label: 'Kundenportal',
+    type: #WITH_URL,
+    url: 'PortalUrl'
+  }]
+  PortalText;
+
+  @UI.hidden: true
+  PortalUrl;
 
 
 }

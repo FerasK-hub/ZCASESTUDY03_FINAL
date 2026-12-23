@@ -5,26 +5,47 @@ CLASS zcl_cs03_portal_auth DEFINITION
     INTERFACES if_oo_adt_classrun.
 
     CLASS-METHODS create_account
-      IMPORTING iv_customerid     TYPE zcs03_portal_usr-customerid
-                iv_password       TYPE string
+      IMPORTING iv_customerid TYPE zcs03_portal_usr-customerid
+                iv_password   TYPE string
       RETURNING VALUE(rv_created) TYPE abap_bool
-      RAISING   cx_abap_message_digest cx_uuid_error.
+      RAISING cx_abap_message_digest cx_uuid_error.
+
+    TYPES: BEGIN OF ty_verified_login,
+             customerid TYPE zcs03_portal_usr-customerid,
+             password_salt TYPE zcs03_portal_usr-password_salt,
+           END OF ty_verified_login.
+
+    CLASS-METHODS prepare_password
+      IMPORTING iv_customerid TYPE zcs03_portal_usr-customerid
+                iv_password   TYPE string
+      RETURNING VALUE(rs_user) TYPE zcs03_portal_usr
+      RAISING cx_abap_message_digest cx_uuid_error.
+
+    CLASS-METHODS persist_prepared_password
+      IMPORTING is_user TYPE zcs03_portal_usr
+      RETURNING VALUE(rv_saved) TYPE abap_bool.
+
+    CLASS-METHODS verify_credentials
+      IMPORTING iv_username TYPE string
+                iv_password TYPE string
+      RETURNING VALUE(rs_login) TYPE ty_verified_login
+      RAISING cx_abap_message_digest.
 
     CLASS-METHODS authenticate
-      IMPORTING iv_username          TYPE string
-                iv_password          TYPE string
+      IMPORTING iv_username TYPE string
+                iv_password TYPE string
       RETURNING VALUE(rv_customerid) TYPE zcs03_portal_usr-customerid
-      RAISING   cx_abap_message_digest.
+      RAISING cx_abap_message_digest.
 
   PRIVATE SECTION.
     CONSTANTS c_iterations TYPE i VALUE 600000.
 
     CLASS-METHODS derive_hash
-      IMPORTING iv_password    TYPE string
-                iv_salt        TYPE xstring
-                iv_iterations  TYPE i
+      IMPORTING iv_password   TYPE string
+                iv_salt       TYPE xstring
+                iv_iterations TYPE i
       RETURNING VALUE(rv_hash) TYPE xstring
-      RAISING   cx_abap_message_digest.
+      RAISING cx_abap_message_digest.
 
 ENDCLASS.
 
@@ -63,14 +84,13 @@ CLASS zcl_cs03_portal_auth IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD create_account.
+  METHOD prepare_password.
     IF iv_customerid IS INITIAL
        OR strlen( iv_password ) < 12
        OR strlen( iv_password ) > 128.
       RETURN.
     ENDIF.
 
-    " Im Trainingssystem die bestehende PLZ-Leseberechtigung beachten.
     SELECT SINGLE FROM zcs03r_customers
       FIELDS Customerid
       WHERE Customerid = @iv_customerid
@@ -80,6 +100,30 @@ CLASS zcl_cs03_portal_auth IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " Bereits vorhandene Konto- und Erstellungsdaten beibehalten.
+    SELECT SINGLE FROM zcs03_portal_usr
+      FIELDS *
+      WHERE customerid = @iv_customerid
+      INTO @rs_user.
+
+    IF sy-subrc <> 0.
+      rs_user-client     = sy-mandt.
+      rs_user-customerid = iv_customerid.
+      rs_user-active     = abap_true.
+      rs_user-created_by = sy-uname.
+      GET TIME STAMP FIELD rs_user-created_at.
+    ENDIF.
+
+    rs_user-password_salt = cl_system_uuid=>create_uuid_x16_static( ).
+    rs_user-iterations = c_iterations.
+    rs_user-password_hash = derive_hash(
+      iv_password   = iv_password
+      iv_salt       = CONV xstring( rs_user-password_salt )
+      iv_iterations = rs_user-iterations ).
+  ENDMETHOD.
+
+
+  METHOD create_account.
     SELECT SINGLE FROM zcs03_portal_usr
       FIELDS customerid
       WHERE customerid = @iv_customerid
@@ -89,27 +133,57 @@ CLASS zcl_cs03_portal_auth IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA ls_user TYPE zcs03_portal_usr.
-    ls_user-client        = sy-mandt.
-    ls_user-customerid    = iv_customerid.
-    ls_user-password_salt = cl_system_uuid=>create_uuid_x16_static( ).
-    ls_user-iterations    = c_iterations.
-    ls_user-active        = abap_true.
-    ls_user-created_by    = sy-uname.
-    GET TIME STAMP FIELD ls_user-created_at.
+    DATA(ls_user) = prepare_password(
+      iv_customerid = iv_customerid
+      iv_password   = iv_password ).
 
-    ls_user-password_hash = derive_hash(
-      iv_password   = iv_password
-      iv_salt       = CONV xstring( ls_user-password_salt )
-      iv_iterations = ls_user-iterations ).
+    IF ls_user-customerid IS INITIAL.
+      RETURN.
+    ENDIF.
 
-    " Ein bestehendes Konto wird beim erneuten Anlegen nicht ersetzt.
     INSERT zcs03_portal_usr FROM @ls_user.
     rv_created = xsdbool( sy-subrc = 0 ).
   ENDMETHOD.
 
 
+  METHOD persist_prepared_password.
+    " Nur in der Save-Phase aufrufen. Kein COMMIT WORK.
+    IF is_user-customerid IS INITIAL OR is_user-password_salt IS INITIAL
+       OR is_user-password_hash IS INITIAL OR is_user-iterations <> c_iterations.
+      RETURN.
+    ENDIF.
+
+    " Neues Konto anlegen oder am bestehenden nur das Passwort aendern.
+    INSERT zcs03_portal_usr FROM @is_user.
+
+    IF sy-subrc <> 0.
+      UPDATE zcs03_portal_usr
+        SET password_salt = @is_user-password_salt,
+            password_hash = @is_user-password_hash,
+            iterations    = @is_user-iterations
+        WHERE customerid = @is_user-customerid.
+
+      IF sy-subrc <> 0.
+        RETURN.
+      ENDIF.
+    ENDIF.
+
+    DELETE FROM zcs03_port_sess
+      WHERE customerid = @is_user-customerid.
+
+    rv_saved = abap_true.
+  ENDMETHOD.
+
+
   METHOD authenticate.
+    DATA(ls_login) = verify_credentials(
+      iv_username = iv_username
+      iv_password = iv_password ).
+    rv_customerid = ls_login-customerid.
+  ENDMETHOD.
+
+
+  METHOD verify_credentials.
     IF strlen( iv_username ) <> 6
        OR iv_username CN '0123456789'
        OR strlen( iv_password ) < 12
@@ -148,21 +222,21 @@ CLASS zcl_cs03_portal_auth IMPLEMENTATION.
     SELECT SINGLE FROM zcs03r_customers
       FIELDS Customerid
       WHERE Customerid = @lv_customerid
-        INTO @DATA(lv_visible_customer).
+      INTO @DATA(lv_visible_customer).
 
     IF sy-subrc = 0.
-      rv_customerid = lv_customerid.
+      rs_login-customerid = lv_customerid.
+      rs_login-password_salt = ls_user-password_salt.
     ENDIF.
   ENDMETHOD.
-
 
 
   METHOD if_oo_adt_classrun~main.
     " Nur fuer einen selbst angelegten Testkunden ausfuellen.
     " Bei der ersten Ausfuehrung abap_true, danach abap_false.
-    CONSTANTS lc_create     TYPE abap_bool VALUE abap_true.
-    CONSTANTS lc_customerid TYPE zcs03_portal_usr-customerid VALUE '000423'.
-    CONSTANTS lc_password   TYPE string VALUE `Test-Hamburg73!`.
+    CONSTANTS lc_create     TYPE abap_bool VALUE abap_false.
+    CONSTANTS lc_customerid TYPE zcs03_portal_usr-customerid VALUE '000000'.
+    CONSTANTS lc_password   TYPE string VALUE ``.
 
     TRY.
         " Bekannter PBKDF2-SHA256-Testvektor.

@@ -14,10 +14,12 @@ CLASS zcl_cs03_customer_links IMPLEMENTATION.
              importlogurl    TYPE c LENGTH 1024,
              customizingtext TYPE c LENGTH 30,
              customizingurl  TYPE c LENGTH 1024,
-             warehousetext    TYPE c LENGTH 30,
-             warehouseurl     TYPE c LENGTH 1024,
-             statisticstext   TYPE c LENGTH 30,
-             statisticsurl    TYPE c LENGTH 1024,
+             warehousetext   TYPE c LENGTH 30,
+             warehouseurl    TYPE c LENGTH 1024,
+             statisticstext  TYPE c LENGTH 30,
+             statisticsurl   TYPE c LENGTH 1024,
+             portaltext      TYPE c LENGTH 30,
+             portalurl       TYPE c LENGTH 1024,
            END OF ty_links.
     DATA ls_links TYPE ty_links.
     DATA lt_links TYPE STANDARD TABLE OF ty_links WITH EMPTY KEY.
@@ -61,6 +63,11 @@ CLASS zcl_cs03_customer_links IMPLEMENTATION.
       `2%87%C2%88%7Dws%C2%83HCDDDEC77nWsWgDGsghUh%5Dgh%5DW777777ni%5DsnWgDGsghUh%5Dgh` &&
       `%5DWscH77DDDE77ni%5DsnWgDGsghUh%5Dgh%5DWscH` &&
       lv_suffix.
+
+    ls_links-portaltext = 'Kundenportal öffnen'.
+    ls_links-portalurl =
+      `https://7cb06a6b-1093-4d2c-8f9a-971908223a64.abap-web.eu10.hana.ondemand.com` &&
+      `/sap/bc/http/sap/ZS03_PORTAL?sap-client=100`.
 
     DO lines( it_original_data ) TIMES.
       APPEND ls_links TO lt_links.

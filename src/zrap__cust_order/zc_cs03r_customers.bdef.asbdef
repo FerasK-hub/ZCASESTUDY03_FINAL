@@ -48,7 +48,9 @@ use etag
 
   use function GetDefaultsForShowStatistics;
 
- use action createInvoices;
+  use action createInvoices;
+
+  use action setPortalPassword;
 
 }
 

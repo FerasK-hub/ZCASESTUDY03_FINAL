@@ -249,6 +249,12 @@ define root view entity ZC_CS03R_CUSTOMERS
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
   virtual HideOrderPdfHint : abap_boolean,
 
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual PortalText       : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual PortalUrl        : abap.char(1024),
+
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
           _BaseEntity

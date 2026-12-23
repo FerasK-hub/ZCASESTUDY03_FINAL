@@ -1,4 +1,14 @@
 
+CLASS lcl_cs03_portal_pw_buffer DEFINITION FINAL.
+  PUBLIC SECTION.
+    CLASS-DATA gt_accounts TYPE HASHED TABLE OF zcs03_portal_usr
+      WITH UNIQUE KEY customerid.
+ENDCLASS.
+
+CLASS lcl_cs03_portal_pw_buffer IMPLEMENTATION.
+ENDCLASS.
+
+
 CLASS lcl_cs03_invoice_buffer DEFINITION FINAL.
   PUBLIC SECTION.
     TYPES: BEGIN OF ty_request,
@@ -626,6 +636,8 @@ CLASS lhc_zcs03r_customers DEFINITION
 
     METHODS createInvoices FOR MODIFY
       IMPORTING keys FOR ACTION zcs03r_customers~createInvoices.
+    METHODS setPortalPassword FOR MODIFY
+       keys FOR ACTION zcs03r_customers~setPortalPassword.
 
 ENDCLASS.
 
@@ -1301,6 +1313,52 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
 
 
 
+
+  METHOD setPortalPassword.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA lv_error TYPE string.
+      CLEAR lv_error.
+
+      IF lines( keys ) <> 1.
+        lv_error = 'Bitte genau einen Kunden auswählen.'.
+      ELSEIF ls_key-%is_draft = if_abap_behv=>mk-on OR ls_key-Customerid IS INITIAL.
+        lv_error = 'Bitte den Kunden zuerst speichern.'.
+      ELSEIF ls_key-%param-NewPassword <> ls_key-%param-ConfirmPassword.
+        lv_error = 'Die beiden Passwörter stimmen nicht überein.'.
+      ELSEIF strlen( ls_key-%param-NewPassword ) < 12
+          OR strlen( ls_key-%param-NewPassword ) > 128.
+        lv_error = 'Das Passwort muss 12 bis 128 Zeichen enthalten.'.
+      ELSE.
+        TRY.
+            DATA(ls_account) = zcl_cs03_portal_auth=>prepare_password(
+              iv_customerid = CONV zcs03_portal_usr-customerid( ls_key-Customerid )
+              iv_password   = CONV string( ls_key-%param-NewPassword ) ).
+
+            IF ls_account-customerid IS INITIAL.
+              lv_error = 'Keine Berechtigung oder Kunde nicht vorhanden.'.
+            ELSE.
+              DELETE TABLE lcl_cs03_portal_pw_buffer=>gt_accounts
+                WITH TABLE KEY customerid = ls_account-customerid.
+              INSERT ls_account INTO TABLE lcl_cs03_portal_pw_buffer=>gt_accounts.
+            ENDIF.
+          CATCH cx_root.
+            lv_error = 'Das Passwort konnte nicht verarbeitet werden.'.
+        ENDTRY.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text     = lv_error ) ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+
 ENDCLASS.
 
 
@@ -1613,6 +1671,8 @@ CLASS lsc_zcs03r_customers IMPLEMENTATION.
   METHOD cleanup_finalize.
     " Kein eigener statischer Puffer vorhanden, daher nichts zu bereinigen.
     CLEAR lcl_cs03_invoice_buffer=>gt_requests.
+
+    CLEAR lcl_cs03_portal_pw_buffer=>gt_accounts.
   ENDMETHOD.
 
 
@@ -1656,6 +1716,25 @@ CLASS lsc_zcs03r_customers IMPLEMENTATION.
     ENDLOOP.
 
     CLEAR lcl_cs03_invoice_buffer=>gt_requests.
+
+    LOOP AT lcl_cs03_portal_pw_buffer=>gt_accounts INTO DATA(ls_portal_account).
+      IF zcl_cs03_portal_auth=>persist_prepared_password( ls_portal_account ) = abap_true.
+        APPEND VALUE #(
+          %key-Customerid = ls_portal_account-customerid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-success
+            text = 'Portal-Passwort gespeichert.' ) ) TO reported-zcs03r_customers.
+      ELSE.
+        APPEND VALUE #(
+          %key-Customerid = ls_portal_account-customerid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-warning
+            text = 'Portal-Passwort konnte nicht gespeichert werden.' ) ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+
+    CLEAR lcl_cs03_portal_pw_buffer=>gt_accounts.
+
   ENDMETHOD.
 
 
