@@ -1,0 +1,7 @@
+@EndUserText.label: 'Leseberechtigung Kundendokumente (Basis)'
+@MappingRole: true
+define role ZCS03R_CUST_DOC_DCL {
+  grant select on ZCS03R_CUST_DOC
+    where inheriting conditions from entity ZCS03R_CUSTOMERS
+      replacing { root with _Customer };
+}

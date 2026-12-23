@@ -1,0 +1,6 @@
+@EndUserText.label: 'Leseberechtigung Kundendokumente (Projection)'
+@MappingRole: true
+define role ZC_CS03R_CUST_DOC_DCL {
+  grant select on ZC_CS03R_CUST_DOC
+    where inheriting conditions from entity ZCS03R_CUST_DOC;
+}

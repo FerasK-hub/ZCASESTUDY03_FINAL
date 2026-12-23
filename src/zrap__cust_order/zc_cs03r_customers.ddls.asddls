@@ -261,6 +261,7 @@ define root view entity ZC_CS03R_CUSTOMERS
 
           _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
+          _Documents : redirected to composition child ZC_CS03R_CUST_DOC,
           _BaseEntity,
           _Invoices
 }

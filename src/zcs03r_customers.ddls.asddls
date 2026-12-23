@@ -7,7 +7,7 @@ define root view entity ZCS03R_CUSTOMERS
 
   composition [0..*] of ZCS03R_CONTACTS   as _Contacts
   composition [0..*] of ZCS03R_CUSTORDERS as _Orders
-
+  composition [0..*] of ZCS03R_CUST_DOC   as _Documents
 
 {
   key customerid            as Customerid,
@@ -48,5 +48,6 @@ define root view entity ZCS03R_CUSTOMERS
       last_changed_at       as LastChangedAt,
 
       _Contacts,
-      _Orders
+      _Orders,
+      _Documents
 }
