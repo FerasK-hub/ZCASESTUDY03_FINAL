@@ -1,81 +1,85 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-@Endusertext: {
-  Label: 'Meine Kundendaten'
+@EndUserText: {
+  label: 'Meine Kundendaten'
 }
-@Objectmodel: {
-  Supportedcapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
+@ObjectModel: {
+  supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
 @AccessControl.authorizationCheck: #MANDATORY
 define root view entity ZC_CS03R_PRT_CUSTOMER
-  provider contract TRANSACTIONAL_QUERY
+  provider contract transactional_query
   as projection on ZCS03R_PRT_CUSTOMER
-  association [1..1] to ZCS03R_PRT_CUSTOMER as _BaseEntity on $projection.CUSTOMERID = _BaseEntity.CUSTOMERID
+  association [1..1] to ZCS03R_PRT_CUSTOMER as _BaseEntity on $projection.Customerid = _BaseEntity.Customerid
 {
-  @Endusertext: {
-    Label: 'Kundennummer', 
-    Quickinfo: 'Datenelement Kunde'
-  }
+      @EndUserText: {
+        label: 'Kundennummer',
+        quickInfo: 'Datenelement Kunde'
+      }
   key Customerid,
-  @Endusertext: {
-    Label: 'Firmenname', 
-    Quickinfo: 'COMPANY'
-  }
-  Company,
-  @Endusertext: {
-    Label: 'Anrede', 
-    Quickinfo: 'SALUTATION'
-  }
-  Salutation,
-  @Endusertext: {
-    Label: 'Vorname', 
-    Quickinfo: 'First Name'
-  }
-  FirstName,
-  @Endusertext: {
-    Label: 'Nachname', 
-    Quickinfo: 'LAST_NAME'
-  }
-  LastName,
-  @Endusertext: {
-    Label: 'Straße und Hausnummer', 
-    Quickinfo: 'STREET'
-  }
-  Street,
-  @Endusertext: {
-    Label: 'Postleitzahl', 
-    Quickinfo: 'Flight Reference Scenario: Postal Code'
-  }
-  Postcode,
-  @Endusertext: {
-    Label: 'Ort', 
-    Quickinfo: 'CITY'
-  }
-  City,
-  @Endusertext: {
-    Label: 'Land'
-  }
-  Country,
-  @Endusertext: {
-    Label: 'Telefon', 
-    Quickinfo: 'PHONE Number'
-  }
-  Phone,
-  @Endusertext: {
-    Label: 'E-Mail-Adresse', 
-    Quickinfo: 'EMAIL Adress'
-  }
-  Email,
-  @Endusertext: {
-    Label: 'Sprache', 
-    Quickinfo: 'LANGUAGE'
-  }
-  Language,
-  @Endusertext: {
-    Label: 'Währung', 
-    Quickinfo: 'CURRENCY'
-  }
-  Currency,
-  _Orders : redirected to composition child ZC_CS03R_PRT_ORDER,
-  _BaseEntity
+      @EndUserText: {
+        label: 'Firmenname',
+        quickInfo: 'COMPANY'
+      }
+      Company,
+      @EndUserText: {
+        label: 'Anrede',
+        quickInfo: 'SALUTATION'
+      }
+      Salutation,
+      @EndUserText: {
+        label: 'Vorname',
+        quickInfo: 'First Name'
+      }
+      FirstName,
+      @EndUserText: {
+        label: 'Nachname',
+        quickInfo: 'LAST_NAME'
+      }
+      LastName,
+      @EndUserText: {
+        label: 'Straße und Hausnummer',
+        quickInfo: 'STREET'
+      }
+      Street,
+      @EndUserText: {
+        label: 'Postleitzahl',
+        quickInfo: 'Flight Reference Scenario: Postal Code'
+      }
+      Postcode,
+      @EndUserText: {
+        label: 'Ort',
+        quickInfo: 'CITY'
+      }
+      City,
+      @EndUserText: {
+        label: 'Land'
+      }
+      Country,
+      @EndUserText: {
+        label: 'Telefon',
+        quickInfo: 'PHONE Number'
+      }
+      Phone,
+      @EndUserText: {
+        label: 'E-Mail-Adresse',
+        quickInfo: 'EMAIL Adress'
+      }
+      Email,
+      @EndUserText: {
+        label: 'Sprache',
+        quickInfo: 'LANGUAGE'
+      }
+      Language,
+      @EndUserText: {
+        label: 'Währung',
+        quickInfo: 'CURRENCY'
+      }
+      Currency,
+
+      PortalLogoutText,
+      PortalLogoutUrl,
+
+      _Orders : redirected to composition child ZC_CS03R_PRT_ORDER,
+      _BaseEntity
 }

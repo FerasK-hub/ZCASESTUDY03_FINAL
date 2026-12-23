@@ -12,21 +12,21 @@ CLASS zcl_cs03_portal_http DEFINITION
     CONSTANTS c_cookie_secure TYPE i VALUE 17.
 
     CLASS-METHODS hash_token
-      IMPORTING iv_token       TYPE string
+      IMPORTING iv_token TYPE string
       RETURNING VALUE(rv_hash) TYPE zcs03_port_sess-session_hash
-      RAISING   cx_abap_message_digest.
+      RAISING cx_abap_message_digest.
 
     CLASS-METHODS read_session
-      IMPORTING io_request     TYPE REF TO if_web_http_request
+      IMPORTING io_request TYPE REF TO if_web_http_request
       RETURNING VALUE(rv_hash) TYPE zcs03_port_sess-session_hash
-      RAISING   cx_abap_message_digest.
+      RAISING cx_abap_message_digest.
 
     CLASS-METHODS session_customer
-      IMPORTING iv_hash              TYPE zcs03_port_sess-session_hash
+      IMPORTING iv_hash TYPE zcs03_port_sess-session_hash
       RETURNING VALUE(rv_customerid) TYPE zcs03_port_sess-customerid.
 
     CLASS-METHODS can_open_fiori
-      IMPORTING iv_customerid     TYPE zcs03_port_sess-customerid
+      IMPORTING iv_customerid TYPE zcs03_port_sess-customerid
       RETURNING VALUE(rv_allowed) TYPE abap_bool.
 
     CLASS-METHODS fiori_url
@@ -37,18 +37,20 @@ CLASS zcl_cs03_portal_http DEFINITION
       RETURNING VALUE(rv_allowed) TYPE abap_bool.
 
     CLASS-METHODS login
-      IMPORTING io_request  TYPE REF TO if_web_http_request
+      IMPORTING io_request TYPE REF TO if_web_http_request
                 io_response TYPE REF TO if_web_http_response
                 iv_old_hash TYPE zcs03_port_sess-session_hash
-      RAISING   cx_web_message_error cx_abap_message_digest cx_uuid_error.
+      RAISING cx_web_message_error cx_abap_message_digest cx_uuid_error.
 
     CLASS-METHODS logout
       IMPORTING io_response TYPE REF TO if_web_http_response
-                iv_hash     TYPE zcs03_port_sess-session_hash
-      RAISING   cx_web_message_error.
+                iv_hash TYPE zcs03_port_sess-session_hash
+      RAISING cx_web_message_error.
 
     CLASS-METHODS page
-      IMPORTING iv_customerid  TYPE zcs03_port_sess-customerid
+      IMPORTING iv_customerid TYPE zcs03_port_sess-customerid
+                iv_logout TYPE abap_bool DEFAULT abap_false
+                iv_auto_logout TYPE abap_bool DEFAULT abap_false
       RETURNING VALUE(rv_html) TYPE string.
 ENDCLASS.
 
@@ -302,8 +304,31 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
               RETURN.
             ENDIF.
 
+            IF request->get_form_field( 'logout' ) = '1'.
+              IF lv_hash IS INITIAL.
+                response->set_status( i_code = 303 ).
+                response->set_header_field(
+                  i_name  = 'Location'
+                  i_value = |{ c_cookie_path }?sap-client={ sy-mandt }| ).
+                RETURN.
+              ENDIF.
+
+              " Nur eine Navigation aus demselben Ursprung startet automatisch
+              " den POST zum Abmelden. Sonst erscheint ein Bestaetigungsbutton.
+              DATA(lv_auto_logout) = xsdbool(
+                request->get_header_field( 'Sec-Fetch-Site' ) = 'same-origin' ).
+
+              response->set_header_field(
+                i_name = 'Content-Type' i_value = 'text/html; charset=UTF-8' ).
+              response->set_text( page(
+                iv_customerid  = lv_customerid
+                iv_logout      = abap_true
+                iv_auto_logout = lv_auto_logout ) ).
+              RETURN.
+            ENDIF.
+
             response->set_header_field( i_name = 'Content-Type' i_value = 'text/html; charset=UTF-8' ).
-            response->set_text( page( lv_customerid ) ).
+            response->set_text( page( iv_customerid = lv_customerid ) ).
 
           WHEN 'POST'.
             response->set_header_field( i_name = 'Content-Type' i_value = 'text/plain; charset=UTF-8' ).
@@ -390,7 +415,20 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
       `<header><span class="brand">03</span><strong>Kundenportal</strong></header>` &&
       `<main>`.
 
-    IF iv_customerid IS INITIAL.
+    IF iv_logout = abap_true.
+      DATA(lv_auto_logout) = COND string(
+        WHEN iv_auto_logout = abap_true THEN 'true' ELSE 'false' ).
+
+      rv_html = rv_html &&
+        `<section class="account"><h2>Abmelden</h2>` &&
+        `<p class="note">Sie kehren zur Login-Maske des Kundenportals zurück.</p>` &&
+        `<form id="portalForm" method="post" data-auto-logout="` &&
+        lv_auto_logout && `">` &&
+        `<input type="hidden" name="action" value="logout">` &&
+        `<button class="primary" type="submit">Abmelden</button>` &&
+        `<p id="message" class="message" role="alert"></p>` &&
+        `</form></section>`.
+    ELSEIF iv_customerid IS INITIAL.
       rv_html = rv_html &&
         `<section class="shell">` &&
         `<div class="intro"><h1>Willkommen im Kundenportal</h1><p>Ihr persönlicher Zugang zu Ihren Kunden- und Bestellinformationen.</p></div>` &&
@@ -484,7 +522,9 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
       `        message.textContent = "Fiori-Zieladresse konnte nicht geladen werden.";` &&
       `        return;` &&
       `      }` &&
-      `      window.location.reload();` &&
+      `      const portal = new URL(window.location.href);` &&
+      `      portal.searchParams.delete("logout");` &&
+      `      window.location.replace(portal.href);` &&
       `      return;` &&
       `    }` &&
       `    const type = result.headers.get("Content-Type") || "";` &&
@@ -496,6 +536,7 @@ CLASS zcl_cs03_portal_http IMPLEMENTATION.
       `    button.disabled = false;` &&
       `  }` &&
       `});` &&
+      `if (form.dataset.autoLogout === "true") { form.requestSubmit(); }` &&
       `</script>` &&
       `</body></html>`.
   ENDMETHOD.

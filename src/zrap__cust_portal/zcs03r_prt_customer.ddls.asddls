@@ -1,4 +1,4 @@
-@AccessControl.authorizationCheck: #CHECK
+@AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'Meine Kundendaten'
 @Metadata.ignorePropagatedAnnotations: true
 @ObjectModel.supportedCapabilities: [#UI_PROVIDER_PROJECTION_SOURCE]
@@ -40,6 +40,13 @@ define root view entity ZCS03R_PRT_CUSTOMER
       Customer.Language as Language,
       @EndUserText.label: 'Währung'
       Customer.Currency as Currency,
+
+      @EndUserText.label: 'Abmelden'
+      cast( 'Abmelden' as abap.char(20) ) as PortalLogoutText,
+
+      @EndUserText.label: 'Portal-Abmeldung'
+      cast( 'https://7cb06a6b-1093-4d2c-8f9a-971908223a64.abap-web.eu10.hana.ondemand.com/sap/bc/http/sap/ZS03_PORTAL?sap-client=100&logout=1'
+            as abap.char(180) ) as PortalLogoutUrl,
 
       _Orders
 }
