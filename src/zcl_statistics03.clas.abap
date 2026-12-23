@@ -92,7 +92,9 @@ CLASS zcl_statistics03 IMPLEMENTATION.
     DATA lv_total TYPE decfloat34.
     DATA lv_count TYPE int8.
     LOOP AT lt_totals INTO DATA(ls_totals).
-      lv_total += CONV decfloat34( ls_totals-total_sales ) *
+      lv_total += zcl_cs03_currency=>to_external_amount(
+        iv_amount = CONV decfloat34( ls_totals-total_sales )
+        iv_currency = ls_totals-currency ) *
         get_rate( iv_source = ls_totals-currency
                   iv_target = iv_currency
                   iv_key_date = iv_key_date ).
@@ -115,7 +117,9 @@ CLASS zcl_statistics03 IMPLEMENTATION.
 
     DATA(lv_first) = abap_true.
     LOOP AT lt_maxima INTO DATA(ls_maximum).
-      DATA(lv_amount) = CONV decfloat34( ls_maximum-maximum ) *
+      DATA(lv_amount) = zcl_cs03_currency=>to_external_amount(
+        iv_amount = CONV decfloat34( ls_maximum-maximum )
+        iv_currency = ls_maximum-currency ) *
         get_rate( iv_source = ls_maximum-currency
                   iv_target = iv_currency
                   iv_key_date = iv_key_date ).
@@ -161,7 +165,9 @@ CLASS zcl_statistics03 IMPLEMENTATION.
 
     DATA lv_total_sales TYPE decfloat34.
     LOOP AT lt_daily_totals INTO DATA(ls_daily).
-      lv_total_sales += CONV decfloat34( ls_daily-total_sales ) *
+      lv_total_sales += zcl_cs03_currency=>to_external_amount(
+        iv_amount = CONV decfloat34( ls_daily-total_sales )
+        iv_currency = ls_daily-currency ) *
         get_rate( iv_source = ls_daily-currency
                   iv_target = iv_currency
                   iv_key_date = iv_key_date ).

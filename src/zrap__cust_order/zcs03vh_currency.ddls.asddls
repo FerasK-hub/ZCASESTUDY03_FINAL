@@ -21,3 +21,4 @@ where
   or C.Currency = 'USD'
   or C.Currency = 'GBP'
   or C.Currency = 'CHF'
+  or C.Currency = 'JPY'

@@ -155,6 +155,8 @@ etag master LocalLastChangedAt
 
   action ( authorization : update ) setPortalPassword parameter ZA_CS03_PORTAL_PW;
 
+  action ( authorization : update ) sendInvoiceMail;
+
   mapping for zcs03_customers
     {
       Customerid         = customerid;

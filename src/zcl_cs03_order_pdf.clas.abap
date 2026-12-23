@@ -108,7 +108,10 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
       ( repeat( val = `-` occ = 72 ) ) ).
 
     LOOP AT lt_orders INTO DATA(ls_order).
-      APPEND |{ ls_order-Orderid WIDTH = 16 }{ ls_order-OrderDate DATE = USER WIDTH = 14 }{ ls_order-Status WIDTH = 10 }{ ls_order-OrderTotal NUMBER = USER WIDTH = 20 ALIGN = RIGHT }  { ls_order-Currency }| TO lt_lines.
+      DATA(lv_order_total_text) = zcl_cs03_currency=>format_currency_amount(
+        iv_amount = CONV decfloat34( ls_order-OrderTotal )
+        iv_currency = ls_order-Currency ).
+      APPEND |{ ls_order-Orderid WIDTH = 16 }{ ls_order-OrderDate DATE = USER WIDTH = 14 }{ ls_order-Status WIDTH = 10 }{ lv_order_total_text WIDTH = 20 ALIGN = RIGHT }  { ls_order-Currency }| TO lt_lines.
     ENDLOOP.
     IF lt_orders IS INITIAL.
       APPEND `Keine Bestellungen vorhanden.` TO lt_lines.
@@ -395,9 +398,13 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
 
       lv_subtotal += ls_item-ItemTotal.
       DATA(lv_quantity) = |{ ls_item-Quantity NUMBER = USER } { ls_item-Unit }|.
+      DATA(lv_price_text) = zcl_cs03_currency=>format_currency_amount(
+        iv_amount = CONV decfloat34( ls_item-Price ) iv_currency = ls_item-Currency ).
+      DATA(lv_item_total_text) = zcl_cs03_currency=>format_currency_amount(
+        iv_amount = CONV decfloat34( ls_item-ItemTotal ) iv_currency = ls_item-Currency ).
       APPEND |{ ls_item-Orderitem WIDTH = 7 }{ ls_item-Itemid WIDTH = 10 }{ ls_item-Itemdescription WIDTH = 30 }| &&
-             |{ lv_quantity WIDTH = 11 ALIGN = RIGHT }{ ls_item-Price NUMBER = USER DECIMALS = 2 WIDTH = 11 ALIGN = RIGHT }| &&
-             |{ ls_item-ItemTotal NUMBER = USER DECIMALS = 2 WIDTH = 11 ALIGN = RIGHT }| TO lt_lines.
+             |{ lv_quantity WIDTH = 11 ALIGN = RIGHT }{ lv_price_text WIDTH = 11 ALIGN = RIGHT }| &&
+             |{ lv_item_total_text WIDTH = 11 ALIGN = RIGHT }| TO lt_lines.
     ENDLOOP.
 
     DATA(lv_net) = round(
@@ -413,14 +420,24 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
     DATA(lv_vat) = round( val = lv_net * 19 / 100 dec = 2
                           mode = cl_abap_math=>round_half_up ).
     DATA(lv_gross) = lv_net + lv_vat.
+    DATA(lv_subtotal_text) = zcl_cs03_currency=>format_currency_amount(
+      iv_amount = lv_subtotal iv_currency = ls_order-Currency ).
+    DATA(lv_discount_text) = zcl_cs03_currency=>format_currency_amount(
+      iv_amount = lv_discount iv_currency = ls_order-Currency ).
+    DATA(lv_net_text) = zcl_cs03_currency=>format_currency_amount(
+      iv_amount = lv_net iv_currency = ls_order-Currency ).
+    DATA(lv_vat_text) = zcl_cs03_currency=>format_currency_amount(
+      iv_amount = lv_vat iv_currency = ls_order-Currency ).
+    DATA(lv_gross_text) = zcl_cs03_currency=>format_currency_amount(
+      iv_amount = lv_gross iv_currency = ls_order-Currency ).
     APPEND repeat( val = `-` occ = 80 ) TO lt_lines.
-    APPEND |{ 'Zwischensumme' WIDTH = 59 }{ lv_subtotal NUMBER = USER DECIMALS = 2 WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
+    APPEND |{ 'Zwischensumme' WIDTH = 59 }{ lv_subtotal_text WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
     DATA(lv_discount_label) = |Rabatt { ls_order-Discount NUMBER = USER } %|.
-    APPEND |{ lv_discount_label WIDTH = 59 }{ lv_discount NUMBER = USER DECIMALS = 2 WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
-    APPEND |{ 'Nettobetrag' WIDTH = 59 }{ lv_net NUMBER = USER DECIMALS = 2 WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
-    APPEND |{ 'MwSt. 19 % (Übungssteuersatz)' WIDTH = 59 }{ lv_vat NUMBER = USER DECIMALS = 2 WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
+    APPEND |{ lv_discount_label WIDTH = 59 }{ lv_discount_text WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
+    APPEND |{ 'Nettobetrag' WIDTH = 59 }{ lv_net_text WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
+    APPEND |{ 'MwSt. 19 % (Übungssteuersatz)' WIDTH = 59 }{ lv_vat_text WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
     APPEND repeat( val = `-` occ = 80 ) TO lt_lines.
-    APPEND |{ 'RECHNUNGSBETRAG' WIDTH = 59 }{ lv_gross NUMBER = USER DECIMALS = 2 WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
+    APPEND |{ 'RECHNUNGSBETRAG' WIDTH = 59 }{ lv_gross_text WIDTH = 15 ALIGN = RIGHT } { ls_order-Currency }| TO lt_lines.
     APPEND `` TO lt_lines.
     APPEND `MUSTERRECHNUNG - nur zu Schulungszwecken.` TO lt_lines.
 
@@ -475,7 +492,7 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
           |0.25 0.30 0.35 rg BT /F1 10 Tf 95 787 Td (Raphael Bohl) Tj ET\n| &&
           |BT /F1 9 Tf 345 809 Td (Schulungsweg 3) Tj ET\n| &&
           |BT /F1 9 Tf 345 795 Td ({ escape_pdf_text( `80331 München` ) }) Tj ET\n| &&
-          |BT /F1 9 Tf 345 781 Td (rafael.buhl@sap.net) Tj ET\n| &&
+          |BT /F1 9 Tf 345 781 Td (rafael.buhl@gmx.net) Tj ET\n| &&
           |0.65 0.72 0.80 RG 42 766 m 553 766 l S\n| &&
           |0.10 0.25 0.45 rg BT /F1 18 Tf 42 740 Td (MUSTERRECHNUNG) Tj ET\n| &&
           |0 0 0 rg BT /F1 10 Tf 14 TL 42 714 Td\n|.

@@ -52,6 +52,8 @@ use etag
 
   use action setPortalPassword;
 
+  use action sendInvoiceMail;
+
 }
 
 define behavior for ZC_CS03R_CUSTORDERS alias ZcCs03rCustorders

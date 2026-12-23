@@ -638,6 +638,8 @@ CLASS lhc_zcs03r_customers DEFINITION
       IMPORTING keys FOR ACTION zcs03r_customers~createInvoices.
     METHODS setPortalPassword FOR MODIFY
        keys FOR ACTION zcs03r_customers~setPortalPassword.
+    METHODS sendInvoiceMail FOR MODIFY
+       keys FOR ACTION zcs03r_customers~sendInvoiceMail.
 
 ENDCLASS.
 
@@ -1153,6 +1155,8 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
 
 
 
+
+
   METHOD showStatistics.
 
     IF zcl_cs03_stat_auth=>is_allowed( ) = abap_false.
@@ -1214,7 +1218,8 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
          OR ls_key-%param-KeyDate IS INITIAL
          OR ls_key-%param-KeyDate > lv_today
          OR ( ls_key-%param-Currency <> 'EUR' AND ls_key-%param-Currency <> 'USD'
-              AND ls_key-%param-Currency <> 'GBP' AND ls_key-%param-Currency <> 'CHF' ).
+              AND ls_key-%param-Currency <> 'GBP' AND ls_key-%param-Currency <> 'CHF'
+              AND ls_key-%param-Currency <> 'JPY' ).
         APPEND VALUE #( %tky = ls_key-%tky )
           TO failed-zcs03r_customers.
         APPEND VALUE #(
@@ -1258,6 +1263,7 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       ENDTRY.
 
       DATA(lv_newline) = cl_abap_char_utilities=>newline.
+      DATA(lv_decimals) = COND i( WHEN ls_key-%param-Currency = 'JPY' THEN 0 ELSE 2 ).
 
       APPEND VALUE #(
         %tky = ls_key-%tky
@@ -1267,14 +1273,17 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
           number = '001'
           severity = if_abap_behv_message=>severity-information
           v1 = |Kunde { ls_key-Customerid } – GJ { ls_key-%param-FiscalYear } – { ls_key-%param-Currency }|
-          v2 = |{ lv_newline }Durchschnitt: { lv_average DECIMALS = 2 NUMBER = USER }|
-          v3 = |{ lv_newline }Max. Bestellbetrag: { lv_maximum DECIMALS = 2 NUMBER = USER }|
-          v4 = |{ lv_newline }Pro Tag (alle Kunden): { lv_daily DECIMALS = 2 NUMBER = USER }| )
+          v2 = |{ lv_newline }Durchschnitt: { lv_average DECIMALS = lv_decimals NUMBER = USER }|
+          v3 = |{ lv_newline }Max. Bestellbetrag: { lv_maximum DECIMALS = lv_decimals NUMBER = USER }|
+          v4 = |{ lv_newline }Pro Tag (alle Kunden): { lv_daily DECIMALS = lv_decimals NUMBER = USER }| )
       ) TO reported-zcs03r_customers.
 
     ENDLOOP.
 
   ENDMETHOD.
+
+
+
 
 
 
@@ -1293,12 +1302,14 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       DATA(lv_currency) = ls_customer-CurrencyTarget.
 
       IF lv_currency <> 'EUR' AND lv_currency <> 'USD'
-         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'.
+         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'
+         AND lv_currency <> 'JPY'.
         lv_currency = ls_customer-Currency.
       ENDIF.
 
       IF lv_currency <> 'EUR' AND lv_currency <> 'USD'
-         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'.
+         AND lv_currency <> 'GBP' AND lv_currency <> 'CHF'
+         AND lv_currency <> 'JPY'.
         lv_currency = 'EUR'.
       ENDIF.
 
@@ -1310,6 +1321,8 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
       ) TO result.
     ENDLOOP.
   ENDMETHOD.
+
+
 
 
 
@@ -1353,6 +1366,44 @@ CLASS lhc_zcs03r_customers IMPLEMENTATION.
           %msg = new_message_with_text(
             severity = if_abap_behv_message=>severity-error
             text     = lv_error ) ) TO reported-zcs03r_customers.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+
+  METHOD sendInvoiceMail.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA lv_error TYPE string.
+      CLEAR lv_error.
+
+      IF lines( keys ) <> 1.
+        lv_error = 'Bitte genau einen Kunden auswaehlen.'.
+      ELSEIF ls_key-%is_draft = if_abap_behv=>mk-on OR ls_key-Customerid IS INITIAL.
+        lv_error = 'Bitte den Kunden zuerst speichern.'.
+      ELSE.
+        DATA(ls_result) = zcl_cs03_invoice_email=>send_for_customer(
+          iv_customerid = ls_key-Customerid ).
+        IF ls_result-ok = abap_true.
+          APPEND VALUE #(
+            %tky = ls_key-%tky
+            %msg = new_message_with_text(
+              severity = if_abap_behv_message=>severity-success
+              text     = ls_result-message )
+          ) TO reported-zcs03r_customers.
+        ELSE.
+          lv_error = ls_result-message.
+        ENDIF.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_key-%tky ) TO failed-zcs03r_customers.
+        APPEND VALUE #(
+          %tky = ls_key-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text     = lv_error )
+        ) TO reported-zcs03r_customers.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.

@@ -49,7 +49,10 @@ annotate view ZC_CS03R_CUSTOMERS with
   { position: 17, type: #FOR_ACTION,
      dataAction: 'createInvoices', label: 'Rechnungen erstellen' },
      { position: 18, type: #FOR_ACTION,
-  dataAction: 'setPortalPassword', label: 'Portal-Passwort setzen' }
+  dataAction: 'setPortalPassword', label: 'Portal-Passwort setzen' },
+  { position: 19, type: #FOR_ACTION,
+  dataAction: 'sendInvoiceMail',
+  label: 'Rechnung per E-Mail senden' }
   ]
   Customerid;
 

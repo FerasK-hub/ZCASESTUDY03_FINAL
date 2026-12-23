@@ -11,15 +11,40 @@ CLASS zcl_cs03_currency DEFINITION
         error_number TYPE symsgno,
       END OF ty_result.
 
+    CLASS-METHODS to_external_amount
+      IMPORTING iv_amount   TYPE decfloat34
+                iv_currency TYPE zcs03_customers-currency
+      RETURNING VALUE(rv_amount) TYPE decfloat34.
+
+    CLASS-METHODS format_currency_amount
+      IMPORTING iv_amount   TYPE decfloat34
+                iv_currency TYPE zcs03_customers-currency
+      RETURNING VALUE(rv_text) TYPE string.
+
     CLASS-METHODS convert
-      IMPORTING iv_amount        TYPE zcs03_customers-sales_volume
-                iv_source        TYPE zcs03_customers-currency
-                iv_target        TYPE zcs03_customers-currency_target
-                iv_date          TYPE zcs03_customers-change_rate_date OPTIONAL
+      IMPORTING iv_amount TYPE zcs03_customers-sales_volume
+                iv_source TYPE zcs03_customers-currency
+                iv_target TYPE zcs03_customers-currency_target
+                iv_date   TYPE zcs03_customers-change_rate_date OPTIONAL
       RETURNING VALUE(rs_result) TYPE ty_result.
 ENDCLASS.
 
 CLASS zcl_cs03_currency IMPLEMENTATION.
+  METHOD to_external_amount.
+    rv_amount = iv_amount.
+    " CURR mit zwei technischen Dezimalstellen: JPY hat extern null.
+    IF to_upper( iv_currency ) = 'JPY'.
+      rv_amount = rv_amount * 100.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD format_currency_amount.
+    DATA(lv_amount) = to_external_amount(
+      iv_amount = iv_amount iv_currency = iv_currency ).
+    DATA(lv_decimals) = COND i( WHEN to_upper( iv_currency ) = 'JPY' THEN 0 ELSE 2 ).
+    rv_text = |{ lv_amount DECIMALS = lv_decimals NUMBER = USER }|.
+  ENDMETHOD.
+
   METHOD convert.
     CONSTANTS lc_max_amount TYPE decfloat34 VALUE '99999999.99'.
     DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
@@ -39,12 +64,14 @@ CLASS zcl_cs03_currency IMPLEMENTATION.
     DATA(lv_target) = to_upper( iv_target ).
 
     IF lv_source <> 'EUR' AND lv_source <> 'USD'
-       AND lv_source <> 'GBP' AND lv_source <> 'CHF'.
+       AND lv_source <> 'GBP' AND lv_source <> 'CHF'
+       AND lv_source <> 'JPY'.
       rs_result-error_number = '040'.
       RETURN.
     ENDIF.
     IF lv_target <> 'EUR' AND lv_target <> 'USD'
-       AND lv_target <> 'GBP' AND lv_target <> 'CHF'.
+       AND lv_target <> 'GBP' AND lv_target <> 'CHF'
+       AND lv_target <> 'JPY'.
       rs_result-error_number = '040'.
       RETURN.
     ENDIF.
@@ -123,11 +150,20 @@ CLASS zcl_cs03_currency IMPLEMENTATION.
       ENDTRY.
     ENDIF.
 
-**********************************************************************
     TRY.
-        DATA(lv_amount) = CONV decfloat34( iv_amount ) * rs_result-rate.
-        DATA(lv_rounded) = round(
-          val = lv_amount dec = 2 mode = cl_abap_math=>round_half_up ).
+        DATA(lv_amount) = to_external_amount(
+          iv_amount = CONV decfloat34( iv_amount )
+          iv_currency = iv_source ) * rs_result-rate.
+
+        DATA lv_rounded TYPE decfloat34.
+        IF lv_target = 'JPY'.
+          " Ganze Yen runden und wieder im SAP-CURR-Format speichern.
+          lv_rounded = round( val = lv_amount dec = 0
+            mode = cl_abap_math=>round_half_up ) / 100.
+        ELSE.
+          lv_rounded = round( val = lv_amount dec = 2
+            mode = cl_abap_math=>round_half_up ).
+        ENDIF.
         IF abs( lv_rounded ) > lc_max_amount.
           rs_result-error_number = '042'.
           RETURN.
