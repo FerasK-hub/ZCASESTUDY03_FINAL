@@ -1,0 +1,54 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Kundendokument',
+  typeNamePlural: 'Kundendokumente',
+  title: { type: #STANDARD, value: 'FileName' },
+  description: { type: #STANDARD, value: 'DocumentType' }
+}
+annotate view ZC_CS03R_CUST_DOC with
+{
+  @UI.facet: [
+    { id: 'DocumentDetails', type: #IDENTIFICATION_REFERENCE,
+      label: 'Dokument', position: 10 }
+  ]
+  @UI.hidden: true
+  DocumentUuid;
+
+  @UI.hidden: true
+  Customerid;
+
+  @EndUserText.label: 'Dokumentenart'
+  @UI.lineItem: [ { position: 10, importance: #HIGH } ]
+  @UI.identification: [ { position: 10 } ]
+  DocumentType;
+
+  @EndUserText.label: 'Beschreibung'
+  @UI.lineItem: [ { position: 20, importance: #HIGH } ]
+  @UI.identification: [ { position: 20 } ]
+  Description;
+
+  @EndUserText.label: 'PDF-Datei'
+  @UI.lineItem: [ { position: 30, importance: #HIGH } ]
+  @UI.identification: [ { position: 30 } ]
+  DocumentData;
+
+  @EndUserText.label: 'Dateiname'
+  @UI.hidden: true
+  FileName;
+
+  @UI.hidden: true
+  MimeType;
+
+  @EndUserText.label: 'Hochgeladen am'
+  @UI.lineItem: [ { position: 40 } ]
+  @UI.identification: [ { position: 40 } ]
+  CreatedAt;
+
+  @EndUserText.label: 'Hochgeladen von'
+  @UI.lineItem: [ { position: 50 } ]
+  @UI.identification: [ { position: 50 } ]
+  CreatedBy;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

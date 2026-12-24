@@ -20,4 +20,6 @@ define service ZUI_CS03R_CUSTOMERS_O4
   expose I_Currency;
   expose ZCS03VH_ORDERSTATUS;
   expose ZCS03I_INVOICE;
+  expose ZC_CS03R_CUST_DOC;
+  expose ZCS03VH_DOCTYPE;
 }

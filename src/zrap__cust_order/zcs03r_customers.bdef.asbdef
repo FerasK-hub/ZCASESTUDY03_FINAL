@@ -28,6 +28,8 @@ etag master LocalLastChangedAt
 
   association _Contacts { create; with draft; }
 
+  association _Documents { create; with draft; }
+
   association _Orders
   {
     create { default function GetDefaultsForOrders; }
@@ -52,6 +54,8 @@ etag master LocalLastChangedAt
     validation ( always ) validateHierarchy;
 
     validation ( always ) ZCS03R_ORDERITEMS~validateStock;
+
+    validation ZCS03R_CUST_DOC~validateDocumentPdf;
 
   }
 
@@ -363,4 +367,37 @@ etag master LocalLastChangedAt
       LastChangedAt      = last_changed_at;
       FactoryWarehouse   = factory_warehouse;
     }
+}
+
+define behavior for ZCS03R_CUST_DOC
+persistent table zcs03_cust_doc
+draft table zcs03_d_custdoc
+late numbering
+lock dependent by _Customer
+authorization dependent by _Customer
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+
+  field ( readonly ) DocumentUuid, Customerid,
+                     CreatedBy, CreatedAt, LocalLastChangedAt;
+
+  association _Customer { with draft; }
+
+  validation validateDocumentPdf on save { create; field DocumentData, MimeType, FileName; }
+
+  mapping for zcs03_cust_doc
+  {
+    DocumentUuid       = document_uuid;
+    Customerid         = customerid;
+    DocumentType       = document_type;
+    Description        = description;
+    FileName           = file_name;
+    MimeType           = mime_type;
+    DocumentData       = document_data;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
 }

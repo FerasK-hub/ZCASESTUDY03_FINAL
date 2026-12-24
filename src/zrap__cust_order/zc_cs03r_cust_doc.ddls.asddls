@@ -6,6 +6,10 @@ define view entity ZC_CS03R_CUST_DOC
 {
   key DocumentUuid,
       Customerid,
+      @Consumption.valueHelpDefinition: [{
+      entity: { name: 'ZCS03VH_DOCTYPE', element: 'DocumentType' },
+      useForValidation: true
+      }]
       DocumentType,
       Description,
       FileName,

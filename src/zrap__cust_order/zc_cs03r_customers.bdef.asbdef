@@ -54,6 +54,8 @@ use etag
 
   use action sendInvoiceMail;
 
+  use association _Documents { create; with draft; }
+
 }
 
 define behavior for ZC_CS03R_CUSTORDERS alias ZcCs03rCustorders
@@ -85,4 +87,12 @@ use etag
 
   use action checkStock;
 
+}
+
+define behavior for ZC_CS03R_CUST_DOC
+use etag
+{
+  use update;
+  use delete;
+  use association _Customer { with draft; }
 }

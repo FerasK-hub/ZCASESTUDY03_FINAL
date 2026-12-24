@@ -1,3 +1,72 @@
+CLASS lhc_zcs03r_cust_doc DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    METHODS validateDocumentPdf FOR VALIDATE ON SAVE
+      IMPORTING keys FOR zcs03r_cust_doc~validateDocumentPdf.
+ENDCLASS.
+
+CLASS lhc_zcs03r_cust_doc IMPLEMENTATION.
+  METHOD validateDocumentPdf.
+    CONSTANTS lc_pdf_header TYPE x LENGTH 5 VALUE '255044462D'.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_cust_doc
+        FIELDS ( DocumentData MimeType FileName )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_documents)
+      ENTITY zcs03r_cust_doc BY \_Customer
+        FROM CORRESPONDING #( keys )
+        LINK DATA(lt_customer_links).
+
+    LOOP AT lt_documents INTO DATA(ls_document).
+      READ TABLE lt_customer_links INTO DATA(ls_customer_link)
+        WITH KEY source-%tky = ls_document-%tky.
+      IF sy-subrc <> 0.
+        APPEND VALUE #( %tky = ls_document-%tky ) TO failed-zcs03r_cust_doc.
+        APPEND VALUE #(
+          %tky = ls_document-%tky
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = 'Kundenzuordnung des Dokuments konnte nicht ermittelt werden.' )
+        ) TO reported-zcs03r_cust_doc.
+        CONTINUE.
+      ENDIF.
+
+      " Frühere Fehlermeldung zu diesem Dokument zurücksetzen.
+      APPEND VALUE #(
+        %tky = ls_document-%tky
+        %path-zcs03r_customers-%tky = ls_customer_link-target-%tky
+        %state_area = 'PDF_CHECK'
+      ) TO reported-zcs03r_cust_doc.
+
+      DATA lv_error TYPE string.
+      CLEAR lv_error.
+      IF ls_document-DocumentData IS INITIAL OR ls_document-FileName IS INITIAL.
+        lv_error = 'Bitte eine PDF-Datei hochladen.'.
+      ELSEIF to_lower( ls_document-MimeType ) <> 'application/pdf'.
+        lv_error = 'Es sind ausschließlich PDF-Dateien erlaubt.'.
+      ELSEIF xstrlen( ls_document-DocumentData ) < 5.
+        lv_error = 'Die Datei enthält keinen gültigen PDF-Header.'.
+      ELSEIF ls_document-DocumentData(5) <> lc_pdf_header.
+        lv_error = 'Die Datei enthält keinen gültigen PDF-Header.'.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_document-%tky ) TO failed-zcs03r_cust_doc.
+        APPEND VALUE #(
+          %tky = ls_document-%tky
+          %path-zcs03r_customers-%tky = ls_customer_link-target-%tky
+          %state_area = 'PDF_CHECK'
+          %element-DocumentData = if_abap_behv=>mk-on
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = lv_error )
+        ) TO reported-zcs03r_cust_doc.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+
+
 
 CLASS lcl_cs03_portal_pw_buffer DEFINITION FINAL.
   PUBLIC SECTION.
@@ -1713,6 +1782,19 @@ CLASS lsc_zcs03r_customers IMPLEMENTATION.
         RAISE EXCEPTION NEW lcx_cs03_rap_numbering( iv_text  = lx_numbering->error_text
                                                     previous = lx_numbering ).
     ENDTRY.
+
+    LOOP AT mapped-zcs03r_cust_doc ASSIGNING FIELD-SYMBOL(<document_mapping>).
+      TRY.
+          IF <document_mapping>-%tmp-DocumentUuid IS INITIAL.
+            <document_mapping>-%key-DocumentUuid = cl_system_uuid=>create_uuid_x16_static( ).
+          ELSE.
+            <document_mapping>-%key-DocumentUuid = <document_mapping>-%tmp-DocumentUuid.
+          ENDIF.
+        CATCH cx_uuid_error INTO DATA(lx_document_uuid).
+          RAISE EXCEPTION NEW lcx_cs03_rap_numbering( iv_text  = 'Dokument-UUID konnte nicht vergeben werden.'
+                                                      previous = lx_document_uuid ).
+      ENDTRY.
+    ENDLOOP.
 
     " %pre/%pid/%tmp bleiben erhalten; nur %key wird gesetzt.
     " Alle vier Entitaeten haben jetzt eine explizite Schluesselzuordnung.

@@ -26,7 +26,8 @@ annotate view ZC_CS03R_CUSTOMERS with
     { id: 'Items', label: 'Zusätzliche Kontakte', purpose: #STANDARD, position: 50, type: #LINEITEM_REFERENCE, targetElement: '_Contacts' },
     { id: 'Items2', label: 'Bestellungen', purpose: #STANDARD, position: 60, type: #LINEITEM_REFERENCE, targetElement: '_Orders' },
     { id: 'CustomerDocuments', label: 'Dokumente', purpose: #STANDARD, position: 70, type: #COLLECTION },
-    { id: 'InvoiceTable', label: 'Musterrechnungen', purpose: #STANDARD, position: 10, type: #LINEITEM_REFERENCE, parentId: 'CustomerDocuments', targetElement: '_Invoices' }
+    { id: 'InvoiceTable', label: 'Musterrechnungen', purpose: #STANDARD, position: 10, type: #LINEITEM_REFERENCE, parentId: 'CustomerDocuments', targetElement: '_Invoices' },
+    { id: 'UploadedDocuments', label: 'Hochgeladene Dokumente', purpose: #STANDARD, position: 20, type: #LINEITEM_REFERENCE, parentId: 'CustomerDocuments', targetElement: '_Documents' }
   ]
   @EndUserText.label: 'Kundennummer'
   @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ]
