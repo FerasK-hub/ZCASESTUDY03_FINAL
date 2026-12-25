@@ -57,6 +57,8 @@ etag master LocalLastChangedAt
 
     validation ZCS03R_CUST_DOC~validateDocumentPdf;
 
+    validation ZCS03R_ORDERITEMS~validateItemPrice;
+
   }
 
   determination setPostcodeOnSave on save { create; field Postcode; }
@@ -310,19 +312,32 @@ etag master LocalLastChangedAt
   association _Customer abbreviation Customer { with draft; }
   association _Order { with draft; }
 
-  field ( readonly ) ItemTotal;
-  determination recalcItemOnModify on modify { create; field Quantity, Price, Currency; }
+  field ( readonly ) Price, ItemTotal;
+
+  determination recalcItemOnModify on modify
+  {
+    create;
+    field Itemid, Quantity, Unit, Currency;
+  }
+
+  validation validateItemPrice on save
+  {
+    create;
+    field Itemid, Quantity, Unit, Currency;
+  }
 
   side effects
   {
-
-    field Itemid affects $self;
-
-    field Quantity affects field ItemTotal, field _Order.OrderTotal,
+    field Itemid affects $self, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+
+    field Quantity affects field Price, field ItemTotal, field _Order.OrderTotal,
+        field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
+
     field Price affects field ItemTotal, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
-    field Currency affects field ItemTotal, field _Order.OrderTotal,
+
+    field Currency affects field Price, field ItemTotal, field _Order.OrderTotal,
         field _Customer.SalesVolume, field _Customer.SalesVolumeTarget;
 
     determine action checkStock
@@ -331,6 +346,7 @@ etag master LocalLastChangedAt
 
     field FactoryWarehouse affects $self;
   }
+
 
   field ( readonly ) Unit;
   determination setItemUnit on modify { create; }
@@ -381,23 +397,23 @@ etag master LocalLastChangedAt
   delete;
 
   field ( readonly ) DocumentUuid, Customerid,
-                     CreatedBy, CreatedAt, LocalLastChangedAt;
+  CreatedBy, CreatedAt, LocalLastChangedAt;
 
   association _Customer { with draft; }
 
   validation validateDocumentPdf on save { create; field DocumentData, MimeType, FileName; }
 
   mapping for zcs03_cust_doc
-  {
-    DocumentUuid       = document_uuid;
-    Customerid         = customerid;
-    DocumentType       = document_type;
-    Description        = description;
-    FileName           = file_name;
-    MimeType           = mime_type;
-    DocumentData       = document_data;
-    CreatedBy          = created_by;
-    CreatedAt          = created_at;
-    LocalLastChangedAt = local_last_changed_at;
-  }
+    {
+      DocumentUuid       = document_uuid;
+      Customerid         = customerid;
+      DocumentType       = document_type;
+      Description        = description;
+      FileName           = file_name;
+      MimeType           = mime_type;
+      DocumentData       = document_data;
+      CreatedBy          = created_by;
+      CreatedAt          = created_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
 }

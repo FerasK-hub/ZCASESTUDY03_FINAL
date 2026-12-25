@@ -21,21 +21,31 @@ etag master LocalLastChangedAt
   action ( features : instance ) AssignWarehouse
     parameter ZCS03A_ART_WH result [1] $self;
 
+  association _PriceScales
+  {
+    create { default function GetDefaultsForPriceScales; }
+    with draft;
+  }
+
+
   draft action Edit;
   draft action Activate;
   draft action Discard;
   draft action Resume;
-  draft determine action Prepare;
+  draft determine action Prepare
+  {
+    validation PriceScale~validatePriceScale;
+  }
 
   mapping for zcs03_article
-  {
-    Itemid             = itemid;
-    Itemdescription    = itemdescription;
-    ImageUuid          = image_uuid;
-    ImageUrl           = image_url;
-    LocalLastChangedAt = local_last_changed_at;
-    LastChangedAt      = last_changed_at;
-  }
+    {
+      Itemid             = itemid;
+      Itemdescription    = itemdescription;
+      ImageUuid          = image_uuid;
+      ImageUrl           = image_url;
+      LocalLastChangedAt = local_last_changed_at;
+      LastChangedAt      = last_changed_at;
+    }
 }
 
 define behavior for ZCS03R_ART_UPLOAD alias Image
@@ -61,12 +71,39 @@ etag master LocalLastChangedAt
   }
 
   mapping for zcs03_art_img
-  {
-    ImageUuid          = image_uuid;
-    OwnerItemid         = owner_itemid;
-    FileName           = file_name;
-    MimeType           = mime_type;
-    ImageData          = image_data;
-    LocalLastChangedAt = local_last_changed_at;
-  }
+    {
+      ImageUuid          = image_uuid;
+      OwnerItemid        = owner_itemid;
+      FileName           = file_name;
+      MimeType           = mime_type;
+      ImageData          = image_data;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}
+
+define behavior for ZCS03R_ART_PRICE alias PriceScale
+persistent table zcs03_price_scl
+draft table zcs03_d_artprc
+lock dependent by _Article
+authorization dependent by _Article
+etag dependent by _Article
+{
+  update;
+  delete;
+
+  field ( readonly ) Itemid;
+  field ( mandatory : create, readonly : update ) Currency, MinQuantity;
+  field ( mandatory ) UnitPrice;
+
+  association _Article { with draft; }
+
+  validation validatePriceScale on save { create; field UnitPrice; }
+
+  mapping for zcs03_price_scl
+    {
+      Itemid      = itemid;
+      Currency    = currency;
+      MinQuantity = min_quantity;
+      UnitPrice   = unit_price;
+    }
 }

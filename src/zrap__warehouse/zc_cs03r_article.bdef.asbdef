@@ -15,6 +15,10 @@ use etag
   use action Prepare;
   use action AssignWarehouse;
   use association _Images { create; with draft; }
+
+  use association _PriceScales { create; with draft; }
+  use function GetDefaultsForPriceScales;
+
 }
 
 define behavior for ZC_CS03R_ART_UPLOAD alias Image
@@ -22,5 +26,13 @@ use etag
 {
   use update;
   use action SetProductImage;
+  use association _Article { with draft; }
+}
+
+define behavior for ZC_CS03R_ART_PRICE alias PriceScale
+use etag
+{
+  use update;
+  use delete;
   use association _Article { with draft; }
 }

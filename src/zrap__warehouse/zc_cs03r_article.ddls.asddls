@@ -6,14 +6,30 @@ define root view entity ZC_CS03R_ARTICLE
   provider contract transactional_query
   as projection on ZCS03R_ARTICLE
 {
-      @Search.defaultSearchElement: true
-  key Itemid,
-      @Search.defaultSearchElement: true
-      Itemdescription,
-      ImageUuid,
-      @Semantics.imageUrl: true
-      ImageUrl,
-      LocalLastChangedAt,
-      LastChangedAt,
-      _Images : redirected to composition child ZC_CS03R_ART_UPLOAD
+          @Search.defaultSearchElement: true
+  key     Itemid,
+          @Search.defaultSearchElement: true
+          Itemdescription,
+          ImageUuid,
+          @Semantics.imageUrl: true
+          ImageUrl,
+          LocalLastChangedAt,
+          LastChangedAt,
+          @Semantics.quantity.unitOfMeasure: 'StockUnit'
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ART_STOCK'
+  virtual TotalStock       : abap.quan(15,0),
+
+          @Semantics.unitOfMeasure: true
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ART_STOCK'
+  virtual StockUnit        : abap.unit(3),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ART_STOCK'
+  virtual StockCriticality : abap.int1,
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ART_STOCK'
+  virtual StockWarehouses  : abap.char(150),
+
+
+          _Images      : redirected to composition child ZC_CS03R_ART_UPLOAD,
+          _PriceScales : redirected to composition child ZC_CS03R_ART_PRICE
 }

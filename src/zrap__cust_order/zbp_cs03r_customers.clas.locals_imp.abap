@@ -306,42 +306,48 @@ CLASS lhc_zcs03r_orderitems DEFINITION INHERITING FROM cl_abap_behavior_handler.
        keys FOR zcs03r_orderitems~setItemUnit.
     METHODS validateStock FOR VALIDATE ON SAVE
        keys FOR zcs03r_orderitems~validateStock.
+    METHODS validateItemPrice FOR VALIDATE ON SAVE
+       keys FOR zcs03r_orderitems~validateItemPrice.
 
 ENDCLASS.
 
 CLASS lhc_zcs03r_orderitems IMPLEMENTATION.
 
+
+
   METHOD recalcItemOnModify.
 
-    " Einzelposition sofort berechnen, auch wenn der restliche Entwurf
-    " noch nicht vollständig ist. Die Hierarchievalidierung prüft beim Save.
+    " Preis und Positionsbetrag im selben Schritt für den Entwurf ermitteln.
     READ ENTITIES OF zcs03r_customers IN LOCAL MODE
       ENTITY zcs03r_orderitems
-        FIELDS ( Quantity Price ItemTotal )
+        FIELDS ( Customerid Orderid Orderitem Itemid Quantity Unit Currency Price ItemTotal )
         WITH CORRESPONDING #( keys )
         RESULT DATA(lt_items).
 
     DATA lt_updates TYPE TABLE FOR UPDATE zcs03r_orderitems.
     LOOP AT lt_items INTO DATA(ls_item).
+      DATA(ls_price) = zcl_cs03_item_price=>determine( CORRESPONDING #( ls_item ) ).
       DATA lv_total TYPE zcs03_orderitems-item_total.
       CLEAR lv_total.
-      IF ls_item-Quantity >= 0 AND ls_item-Price >= 0.
+      IF ls_price-found = abap_true AND ls_item-Quantity >= 0 AND ls_price-price >= 0.
         DATA(lv_amount) = round(
-          val = CONV decfloat34( ls_item-Quantity ) * CONV decfloat34( ls_item-Price )
+          val = CONV decfloat34( ls_item-Quantity ) * CONV decfloat34( ls_price-price )
           dec = 2 mode = cl_abap_math=>round_half_up ).
         IF abs( lv_amount ) <= CONV decfloat34( '9999999999.99' ).
           lv_total = EXACT #( lv_amount ).
         ENDIF.
       ENDIF.
-      IF ls_item-ItemTotal <> lv_total.
-        APPEND VALUE #( %tky = ls_item-%tky ItemTotal = lv_total ) TO lt_updates.
+      IF ls_item-Price <> ls_price-price OR ls_item-ItemTotal <> lv_total.
+        APPEND VALUE #( %tky = ls_item-%tky
+                        Price = ls_price-price
+                        ItemTotal = lv_total ) TO lt_updates.
       ENDIF.
     ENDLOOP.
 
     IF lt_updates IS NOT INITIAL.
       MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
         ENTITY zcs03r_orderitems
-          UPDATE FIELDS ( ItemTotal )
+          UPDATE FIELDS ( Price ItemTotal )
           WITH lt_updates.
     ENDIF.
 
@@ -360,8 +366,11 @@ CLASS lhc_zcs03r_orderitems IMPLEMENTATION.
 
     lcl_cs03_totals=>recalculate( CORRESPONDING #( lt_customers ) ).
 
-
   ENDMETHOD.
+
+
+
+
 
   METHOD setItemUnit.
     MODIFY ENTITIES OF zcs03r_customers IN LOCAL MODE
@@ -539,6 +548,68 @@ CLASS lhc_zcs03r_orderitems IMPLEMENTATION.
       ) TO reported-zcs03r_orderitems.
     ENDLOOP.
   ENDMETHOD.
+
+  METHOD validateItemPrice.
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_orderitems
+        FIELDS ( Customerid Orderid Orderitem Itemid Quantity Unit Currency Price )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_items)
+      ENTITY zcs03r_orderitems BY \_Order
+        FIELDS ( Customerid Orderid )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_orders)
+        LINK DATA(lt_order_links).
+
+    READ ENTITIES OF zcs03r_customers IN LOCAL MODE
+      ENTITY zcs03r_custorders BY \_Customer
+        FROM CORRESPONDING #( lt_orders )
+        LINK DATA(lt_customer_links).
+
+    LOOP AT lt_items INTO DATA(ls_item).
+      DATA ls_message LIKE LINE OF reported-zcs03r_orderitems.
+      CLEAR ls_message.
+      ls_message-%tky = ls_item-%tky.
+
+      READ TABLE lt_order_links ASSIGNING FIELD-SYMBOL(<order_link>)
+        WITH KEY source-%tky = ls_item-%tky.
+      IF sy-subrc = 0.
+        READ TABLE lt_customer_links ASSIGNING FIELD-SYMBOL(<customer_link>)
+          WITH KEY source-%tky = <order_link>-target-%tky.
+        IF sy-subrc = 0.
+          ls_message-%path-zcs03r_customers-%tky = <customer_link>-target-%tky.
+          ls_message-%path-zcs03r_custorders-%tky = <order_link>-target-%tky.
+          ls_message-%state_area = 'ITEM_PRICE'.
+          APPEND ls_message TO reported-zcs03r_orderitems.
+        ENDIF.
+      ENDIF.
+
+      " Fehlende Stammdaten und ungültige Mengen prüft die bestehende Logik.
+      CHECK ls_item-Itemid IS NOT INITIAL AND ls_item-Currency IS NOT INITIAL
+        AND ls_item-Quantity > 0 AND frac( ls_item-Quantity ) = 0 AND ls_item-Unit = 'ST'.
+
+      DATA(ls_price) = zcl_cs03_item_price=>determine( CORRESPONDING #( ls_item ) ).
+      IF ls_price-found = abap_true AND ls_item-Price = ls_price-price.
+        CONTINUE.
+      ENDIF.
+
+      DATA(lv_message) = COND string(
+        WHEN ls_price-found = abap_false
+        THEN |Keine passende Preisstaffel für Artikel { ls_item-Itemid } in { ls_item-Currency }.|
+        ELSE 'Der Staffelpreis hat sich geändert. Bitte die Menge erneut eingeben.' ).
+
+      APPEND VALUE #( %tky = ls_item-%tky ) TO failed-zcs03r_orderitems.
+      ls_message-%element-Itemid = if_abap_behv=>mk-on.
+      ls_message-%element-Quantity = if_abap_behv=>mk-on.
+      ls_message-%msg = new_message_with_text(
+        severity = if_abap_behv_message=>severity-error
+        text = lv_message ).
+      APPEND ls_message TO reported-zcs03r_orderitems.
+    ENDLOOP.
+  ENDMETHOD.
+
+
 
 ENDCLASS.
 

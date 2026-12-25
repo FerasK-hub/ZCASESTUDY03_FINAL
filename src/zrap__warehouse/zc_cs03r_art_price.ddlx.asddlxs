@@ -1,0 +1,27 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: {
+  typeName: 'Preisstaffel',
+  typeNamePlural: 'Preisstaffeln',
+  title: { value: 'MinQuantity' }
+}
+annotate view ZC_CS03R_ART_PRICE with
+{
+  @UI.facet: [ { id: 'Scale', type: #IDENTIFICATION_REFERENCE,
+                 label: 'Preisstaffel', position: 10 } ]
+  @UI.hidden: true
+  Itemid;
+
+  @EndUserText.label: 'Währung'
+  @UI.identification: [ { position: 20 } ]
+  Currency;
+
+  @EndUserText.label: 'Mindestmenge (ST)'
+  @UI.lineItem: [ { position: 10, importance: #HIGH } ]
+  @UI.identification: [ { position: 10 } ]
+  MinQuantity;
+
+  @EndUserText.label: 'Einzelpreis'
+  @UI.lineItem: [ { position: 20, importance: #HIGH } ]
+  @UI.identification: [ { position: 30 } ]
+  UnitPrice;
+}

@@ -12,7 +12,9 @@ annotate view ZC_CS03R_ARTICLE with
     { id: 'General', type: #IDENTIFICATION_REFERENCE,
       label: 'Artikelstammdaten', position: 10 },
     { id: 'Images', type: #LINEITEM_REFERENCE,
-      label: 'Artikelbilder', targetElement: '_Images', position: 20 }
+      label: 'Artikelbilder', targetElement: '_Images', position: 20 },
+    { id: 'PriceScales', type: #LINEITEM_REFERENCE,
+      label: 'Preisstaffeln', targetElement: '_PriceScales', position: 30 }
   ]
   @EndUserText.label: 'Artikelnummer'
   @UI.lineItem: [ { position: 20 } ]
@@ -28,6 +30,21 @@ annotate view ZC_CS03R_ARTICLE with
   @UI.lineItem: [ { position: 30 } ]
   @UI.identification: [ { position: 20 } ]
   Itemdescription;
+
+  @EndUserText.label: 'Bestand'
+  @UI.lineItem: [ { position: 40, importance: #HIGH,
+    criticality: 'StockCriticality', criticalityRepresentation: #WITH_ICON } ]
+  TotalStock;
+
+  @EndUserText.label: 'Lager'
+  @UI.lineItem: [ { position: 50, importance: #HIGH } ]
+  StockWarehouses;
+
+  @UI.hidden: true
+  StockUnit;
+
+  @UI.hidden: true
+  StockCriticality;
 
   @EndUserText.label: 'Produktbild'
   @UI.lineItem: [ { position: 10 } ]

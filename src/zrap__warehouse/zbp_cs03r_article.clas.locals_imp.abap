@@ -1,3 +1,61 @@
+
+" Neue lokale Klasse im bestehenden Behavior Pool:
+CLASS lhc_PriceScale DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    METHODS validatePriceScale FOR VALIDATE ON SAVE
+      IMPORTING keys FOR PriceScale~validatePriceScale.
+ENDCLASS.
+
+CLASS lhc_PriceScale IMPLEMENTATION.
+
+  METHOD validatePriceScale.
+    READ ENTITIES OF zcs03r_article IN LOCAL MODE
+      ENTITY PriceScale
+        FIELDS ( Itemid Currency MinQuantity UnitPrice )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_scales).
+
+    SELECT FROM zcs03vh_currency
+      FIELDS Currency
+      INTO TABLE @DATA(lt_currencies).
+
+    LOOP AT lt_scales INTO DATA(ls_scale).
+      DATA ls_message LIKE LINE OF reported-PriceScale.
+      CLEAR ls_message.
+      ls_message-%tky = ls_scale-%tky.
+      ls_message-%path-Article-Itemid = ls_scale-Itemid.
+      ls_message-%path-Article-%is_draft = ls_scale-%is_draft.
+      ls_message-%state_area = 'PRICE_SCALE'.
+      APPEND ls_message TO reported-PriceScale.
+
+      IF ls_scale-MinQuantity < 1.
+        ls_message-%element-MinQuantity = if_abap_behv=>mk-on.
+        ls_message-%msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text = 'Die Mindestmenge muss mindestens 1 ST betragen.' ).
+      ELSEIF ls_scale-UnitPrice <= 0.
+        ls_message-%element-UnitPrice = if_abap_behv=>mk-on.
+        ls_message-%msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text = 'Der Einzelpreis muss größer als null sein.' ).
+      ELSEIF NOT line_exists( lt_currencies[ Currency = ls_scale-Currency ] ).
+        ls_message-%element-Currency = if_abap_behv=>mk-on.
+        ls_message-%msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text = 'Bitte eine Währung aus der Wertehilfe auswählen.' ).
+      ELSE.
+        CONTINUE.
+      ENDIF.
+
+      APPEND VALUE #( %tky = ls_scale-%tky ) TO failed-PriceScale.
+      APPEND ls_message TO reported-PriceScale.
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+
 CLASS lhc_Article DEFINITION INHERITING FROM cl_abap_behavior_handler.
   PRIVATE SECTION.
     METHODS BuildImageUrl FOR DETERMINE ON MODIFY
@@ -6,6 +64,8 @@ CLASS lhc_Article DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys REQUEST requested_features FOR Article RESULT result.
     METHODS AssignWarehouse FOR MODIFY
       IMPORTING keys FOR ACTION Article~AssignWarehouse RESULT result.
+    METHODS GetDefaultsForPriceScales FOR READ
+       keys FOR FUNCTION Article~GetDefaultsForPriceScales RESULT result.
 ENDCLASS.
 
 CLASS lhc_Article IMPLEMENTATION.
@@ -131,6 +191,16 @@ CLASS lhc_Article IMPLEMENTATION.
       ENDLOOP.
     ENDLOOP.
   ENDMETHOD.
+
+
+
+  METHOD GetDefaultsForPriceScales.
+    result = VALUE #( FOR key IN keys
+      ( %tky = key-%tky %param-Currency = 'EUR' ) ).
+  ENDMETHOD.
+
+
+
 ENDCLASS.
 
 CLASS lhc_Image DEFINITION INHERITING FROM cl_abap_behavior_handler.
