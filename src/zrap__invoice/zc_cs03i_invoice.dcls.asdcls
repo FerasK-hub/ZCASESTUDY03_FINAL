@@ -1,0 +1,6 @@
+@EndUserText.label: 'ZC_CS03I_INVOICE'
+@MappingRole: true
+define role ZC_CS03I_INVOICE {
+  grant select on ZC_CS03I_INVOICE
+  where INHERITING CONDITIONS FROM ENTITY ZCS03I_INVOICE REPLACING { ROOT WITH _BaseEntity };
+}

@@ -1,0 +1,11 @@
+@EndUserText: {
+  label: 'Service-Definition für ZC_CS03I_INVOICE'
+}
+@ObjectModel: {
+  leadingEntity: {
+    name: 'ZC_CS03I_INVOICE'
+  }
+}
+define service ZUI_ZCS03I_INVOICE_O4 provider contracts odata_v4_ui {
+  expose ZC_CS03I_INVOICE as Invoice;
+}

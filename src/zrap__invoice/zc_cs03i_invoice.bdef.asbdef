@@ -1,0 +1,10 @@
+projection implementation in class ZBP_C_CS03I_INVOICE unique;
+strict ( 2 );
+extensible;
+use side effects;
+define behavior for ZC_CS03I_INVOICE alias Invoice
+extensible
+{
+  use action recordPayment;
+
+}
