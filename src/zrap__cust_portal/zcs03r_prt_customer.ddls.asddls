@@ -3,12 +3,13 @@
 @Metadata.ignorePropagatedAnnotations: true
 @ObjectModel.supportedCapabilities: [#UI_PROVIDER_PROJECTION_SOURCE]
 define root view entity ZCS03R_PRT_CUSTOMER
-  as select from ZCS03R_CUSTOMERS as Customer
-    inner join   zcs03_prt_ident  as PortalUser on PortalUser.customerid = Customer.Customerid
-    inner join   zcs03_portal_usr as Account    on Account.customerid = PortalUser.customerid
- 
+  as select from    ZCS03R_CUSTOMERS    as Customer
+    inner join      zcs03_prt_ident     as PortalUser on PortalUser.customerid = Customer.Customerid
+    inner join      zcs03_portal_usr    as Account    on Account.customerid = PortalUser.customerid
+    left outer join ZCS03I_PRT_WISH_CNT as WishCount  on WishCount.Customerid = PortalUser.customerid
+
   composition [0..*] of ZCS03R_PRT_ORDER as _Orders
-  composition [0..*] of ZCS03R_PRT_WISH as _Wishlist
+  composition [0..*] of ZCS03R_PRT_WISH  as _Wishlist
 {
       @EndUserText.label: 'Kundennummer'
   key Customer.Customerid                 as Customerid,
@@ -50,6 +51,13 @@ define root view entity ZCS03R_PRT_CUSTOMER
 
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       Customer.LocalLastChangedAt         as LocalLastChangedAt,
+      
+      @EndUserText.label: 'Artikel in Merkliste'
+      coalesce( WishCount.ItemCount, abap.int4'0' ) as PortalWishlistCount,
+
+      cast( case when WishCount.ItemCount > 0 then 3
+                 else 0 end as abap.int1 ) as PortalWishlistCriticality,
+                 
 
       _Orders,
       _Wishlist

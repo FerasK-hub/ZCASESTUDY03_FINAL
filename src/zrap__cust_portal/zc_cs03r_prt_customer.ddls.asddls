@@ -86,6 +86,9 @@ define root view entity ZC_CS03R_PRT_CUSTOMER
 
           LocalLastChangedAt,
 
+          PortalWishlistCount,
+          PortalWishlistCriticality,
+
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_PRT_HEADER'
   virtual PortalOrderCount          : abap.int4,
 
@@ -102,7 +105,7 @@ define root view entity ZC_CS03R_PRT_CUSTOMER
   virtual PortalOverdueCriticality  : abap.int1,
 
 
-          _Orders : redirected to composition child ZC_CS03R_PRT_ORDER,
+          _Orders   : redirected to composition child ZC_CS03R_PRT_ORDER,
           _Wishlist : redirected to composition child ZC_CS03R_PRT_WISH,
           _BaseEntity,
           _Invoices

@@ -6,7 +6,7 @@ lock master
 authorization master ( instance )
 etag master LocalLastChangedAt
 {
-  field ( readonly ) Customerid, LocalLastChangedAt;
+  field ( readonly ) Customerid, PortalWishlistCount, PortalWishlistCriticality, LocalLastChangedAt;
 
   action editProfile parameter ZA_CS03_PRT_PROFILE result [1] $self
   {
@@ -20,8 +20,15 @@ etag master LocalLastChangedAt
 
   side effects
   {
-    action addWishItem affects entity _Wishlist;
-    action removeWishItem affects entity _Wishlist;
+
+    action addWishItem affects entity _Wishlist,
+        field PortalWishlistCount,
+        field PortalWishlistCriticality;
+
+    action removeWishItem affects entity _Wishlist,
+        field PortalWishlistCount,
+        field PortalWishlistCriticality;
+
   }
 
 }
@@ -51,7 +58,11 @@ etag dependent by _Customer
   {
     action changeWishQty affects field Quantity;
 
-    action sendWishRequest affects entity _Customer;
+
+    action sendWishRequest affects entity _Customer,
+                               field _Customer.PortalWishlistCount,
+                               field _Customer.PortalWishlistCriticality;
+
   }
 
 }

@@ -37,7 +37,9 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
   { id: 'PortalOverdueInvoicesHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
   targetQualifier: 'PortalOverdueInvoicesHeader', position: 130 },
   { id: 'Wishlist', type: #LINEITEM_REFERENCE, label: 'Merkliste',
-  targetElement: '_Wishlist', position: 40 }
+  targetElement: '_Wishlist', position: 40 },
+  { id: 'PortalWishlistHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+  targetQualifier: 'PortalWishlistHeader', position: 140 }
       ]
   @UI.identification: [ {
     position: 10
@@ -219,5 +221,13 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
 
   @UI.hidden: true
   PortalOverdueCriticality;
+
+  @UI.dataPoint: { qualifier: 'PortalWishlistHeader',
+  title: 'Artikel in Merkliste', criticality: 'PortalWishlistCriticality' }
+  PortalWishlistCount;
+
+  @UI.hidden: true
+  PortalWishlistCriticality;
+
 
 }
