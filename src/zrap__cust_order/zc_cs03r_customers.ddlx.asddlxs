@@ -30,7 +30,9 @@ annotate view ZC_CS03R_CUSTOMERS with
     { id: 'UploadedDocuments', label: 'Hochgeladene Dokumente', purpose: #STANDARD, position: 20, type: #LINEITEM_REFERENCE, parentId: 'CustomerDocuments', targetElement: '_Documents' }
   ]
   @EndUserText.label: 'Kundennummer'
-  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ]
+  @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' } ,
+   { qualifier: 'CustomerProfile', position: 10, label: 'Kundennummer' },
+    { qualifier: 'WebAccess', position: 10, label: 'Web-Benutzername' }]
   @UI.lineItem: [
     { position: 10, label: 'Kundennummer' },
     { position: 15, type: #FOR_ACTION,
@@ -206,15 +208,17 @@ annotate view ZC_CS03R_CUSTOMERS with
   ]
   ChangeRateDate;
 
-  @EndUserText.label: 'Web-Benutzername'
-  @UI.fieldGroup: [ { qualifier: 'WebAccess', position: 10, label: 'Web-Benutzername' } ]
+  @UI.hidden: true
   Weblogin;
 
   @UI.hidden: true
   Webpw;
 
+  @UI.fieldGroup: [ { qualifier: 'WebAccess', position: 20, label: 'Portal-Passwort' } ]
+  PortalPasswordHint;
+
   @EndUserText.label: 'Bemerkungen'
-  @UI.fieldGroup: [ { qualifier: 'Notes', position: 10, label: 'Bemerkungen' } ]
+  @UI.fieldGroup: [ { qualifier: 'WebAccess', position: 30, label: 'Bemerkungen' } ]
   Memo;
 
   @EndUserText.label: 'Letzte Datenpflege am'

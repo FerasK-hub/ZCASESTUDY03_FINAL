@@ -18,6 +18,7 @@ etag master LocalLastChangedAt
 
   field ( readonly ) Customerid;
   field ( readonly )
+  Weblogin,
   City,
   Country,
   CreatedBy,

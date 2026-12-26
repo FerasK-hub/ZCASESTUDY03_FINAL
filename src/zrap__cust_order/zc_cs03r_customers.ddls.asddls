@@ -212,58 +212,62 @@ define root view entity ZC_CS03R_CUSTOMERS
           LastChangedAt,
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_COUNT'
-  virtual OrderCount       : abap.int4,
+  virtual OrderCount         : abap.int4,
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual ImportLogText    : abap.char(30),
+  virtual ImportLogText      : abap.char(30),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual ImportLogUrl     : abap.char(1024),
+  virtual ImportLogUrl       : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual CustomizingText  : abap.char(30),
+  virtual CustomizingText    : abap.char(30),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual CustomizingUrl   : abap.char(1024),
+  virtual CustomizingUrl     : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual WarehouseText    : abap.char(35),
+  virtual WarehouseText      : abap.char(35),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual WarehouseUrl     : abap.char(1024),
+  virtual WarehouseUrl       : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual StatisticsText   : abap.char(30),
+  virtual StatisticsText     : abap.char(30),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual StatisticsUrl    : abap.char(1024),
+  virtual StatisticsUrl      : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
-  virtual OrderPdfText     : abap.char(40),
+  virtual OrderPdfText       : abap.char(40),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
-  virtual OrderPdfUrl      : abap.char(512),
+  virtual OrderPdfUrl        : abap.char(512),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
-  virtual OrderPdfHint     : abap.char(80),
+  virtual OrderPdfHint       : abap.char(80),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
-  virtual HideOrderPdfLink : abap_boolean,
+  virtual HideOrderPdfLink   : abap_boolean,
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ORDER_PDF_LINK'
-  virtual HideOrderPdfHint : abap_boolean,
+  virtual HideOrderPdfHint   : abap_boolean,
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual PortalText       : abap.char(30),
+  virtual PortalText         : abap.char(30),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual PortalUrl        : abap.char(1024),
+  virtual PortalUrl          : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual InvoiceAppText   : abap.char(30),
+  virtual InvoiceAppText     : abap.char(30),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual InvoiceAppUrl    : abap.char(1024),
+  virtual InvoiceAppUrl      : abap.char(1024),
+
+          @EndUserText.label: 'Portal-Passwort'
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_PORTAL_HINT'
+  virtual PortalPasswordHint : abap.char(80),
 
           _Contacts  : redirected to composition child ZC_CS03R_CONTACTS,
           _Orders    : redirected to composition child ZC_CS03R_CUSTORDERS,

@@ -7,6 +7,9 @@ define view entity ZCS03R_CONTACTS
 
   association to parent ZCS03R_CUSTOMERS as _Customer
     on $projection.Customerid = _Customer.Customerid
+    
+      association [0..1] to ZCS03VH_CONTACTTYPE as _ContactTypeVH
+    on $projection.ContactType = _ContactTypeVH.ContactType
 
 {
   key customerid                  as Customerid,
@@ -14,5 +17,6 @@ define view entity ZCS03R_CONTACTS
       contact_type                as ContactType,
       contact_value               as ContactValue,
  
-      _Customer
+      _Customer,
+      _ContactTypeVH
 }
