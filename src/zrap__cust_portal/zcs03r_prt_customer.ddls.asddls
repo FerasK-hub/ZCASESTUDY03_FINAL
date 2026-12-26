@@ -6,7 +6,9 @@ define root view entity ZCS03R_PRT_CUSTOMER
   as select from ZCS03R_CUSTOMERS as Customer
     inner join   zcs03_prt_ident  as PortalUser on PortalUser.customerid = Customer.Customerid
     inner join   zcs03_portal_usr as Account    on Account.customerid = PortalUser.customerid
+ 
   composition [0..*] of ZCS03R_PRT_ORDER as _Orders
+  composition [0..*] of ZCS03R_PRT_WISH as _Wishlist
 {
       @EndUserText.label: 'Kundennummer'
   key Customer.Customerid                 as Customerid,
@@ -49,7 +51,8 @@ define root view entity ZCS03R_PRT_CUSTOMER
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       Customer.LocalLastChangedAt         as LocalLastChangedAt,
 
-      _Orders
+      _Orders,
+      _Wishlist
 }
 where
       PortalUser.sap_user = $session.user

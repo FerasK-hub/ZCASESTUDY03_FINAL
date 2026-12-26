@@ -6,4 +6,13 @@ use etag
 {
   use action editProfile;
   use function GetDefaultsForEditProfile;
+  use association _Wishlist { create; }
+}
+
+define behavior for ZC_CS03R_PRT_WISH alias WishlistItem
+use etag
+{
+  use update;
+  use delete;
+  use association _Customer;
 }

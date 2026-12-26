@@ -103,6 +103,7 @@ define root view entity ZC_CS03R_PRT_CUSTOMER
 
 
           _Orders : redirected to composition child ZC_CS03R_PRT_ORDER,
+          _Wishlist : redirected to composition child ZC_CS03R_PRT_WISH,
           _BaseEntity,
           _Invoices
 }

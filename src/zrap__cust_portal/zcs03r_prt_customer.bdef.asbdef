@@ -12,4 +12,22 @@ etag master LocalLastChangedAt
   {
     default function GetDefaultsForEditProfile;
   }
+
+  association _Wishlist { create ( authorization : update ); }
+
+}
+
+define behavior for ZCS03R_PRT_WISH alias WishlistItem
+lock dependent by _Customer
+authorization dependent by _Customer
+etag dependent by _Customer
+{
+  update;
+  delete;
+
+  field ( readonly ) Customerid, Itemdescription, ImageUrl;
+  field ( mandatory : create, readonly : update ) Itemid;
+  field ( mandatory ) Quantity;
+
+  association _Customer;
 }
