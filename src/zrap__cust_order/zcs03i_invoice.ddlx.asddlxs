@@ -1,7 +1,7 @@
 @Metadata.layer: #CORE
 @UI.headerInfo: {
-  typeName: 'Musterrechnung',
-  typeNamePlural: 'Musterrechnungen',
+  typeName: 'Rrechnung',
+  typeNamePlural: 'Rechnungen',
   title: { type: #STANDARD, value: 'InvoiceNo' }
 }
 annotate view ZCS03I_INVOICE with

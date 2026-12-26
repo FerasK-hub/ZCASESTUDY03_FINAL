@@ -46,7 +46,7 @@ CLASS zcl_cs03_customer_links IMPLEMENTATION.
       `DnscH77DDDE77ni%5DsnWgDGsWighca%5DnscH` &&
       lv_suffix.
 
-    ls_links-warehousetext = 'Lager- & Artikelverwaltung öffnen'.
+    ls_links-warehousetext = 'Lager & Artikelverwaltung öffnen'.
     ls_links-warehouseurl =
       `https://7cb06a6b-1093-4d2c-8f9a-971908223a64.abap-web.eu10.hana.ondemand.com` &&
       `/sap/bc/adt/businessservices/odatav4/feap/C%C2%87u%C2%84C%C2%83%C2%84%C2%89C` &&
