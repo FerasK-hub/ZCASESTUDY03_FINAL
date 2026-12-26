@@ -54,24 +54,28 @@ annotate view ZC_CS03R_CUSTOMERS with
   Customerid;
 
   @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 10,
+    label: 'Lagerverwaltung und Artikelverwaltung', type: #WITH_URL, url: 'WarehouseUrl' } ]
+  WarehouseText;
+
+  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 20,
+    label: 'Kundenportal', type: #WITH_URL, url: 'PortalUrl' } ]
+  PortalText;
+
+  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 30,
+    label: 'Rechnungsverwaltung', type: #WITH_URL, url: 'InvoiceAppUrl' } ]
+  InvoiceAppText;
+
+  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 40,
     label: 'Importprotokoll', type: #WITH_URL, url: 'ImportLogUrl' } ]
   ImportLogText;
 
-  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 20,
-    label: 'Customizing', type: #WITH_URL, url: 'CustomizingUrl' } ]
-  CustomizingText;
-
-  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 30,
-    label: 'Lagerverwaltung', type: #WITH_URL, url: 'WarehouseUrl' } ]
-  WarehouseText;
-
-  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 40,
+  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 50,
     label: 'Statistik-Konfiguration', type: #WITH_URL, url: 'StatisticsUrl' } ]
   StatisticsText;
 
-  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 50,
-    label: 'Kundenportal', type: #WITH_URL, url: 'PortalUrl' } ]
-  PortalText;
+  @UI.fieldGroup: [ { qualifier: 'RelatedApps', position: 60,
+    label: 'Customizing', type: #WITH_URL, url: 'CustomizingUrl' } ]
+  CustomizingText;
 
   @UI.fieldGroup: [ { qualifier: 'Documents', position: 10,
     label: 'Musterrechnungen', type: #WITH_URL, url: 'OrderPdfUrl',
@@ -105,6 +109,9 @@ annotate view ZC_CS03R_CUSTOMERS with
 
   @UI.hidden: true
   PortalUrl;
+
+  @UI.hidden: true
+  InvoiceAppUrl;
 
   @EndUserText.label: 'Firmenname'
   @UI.fieldGroup: [ { qualifier: 'CustomerProfile', position: 20, label: 'Firmenname' } ]

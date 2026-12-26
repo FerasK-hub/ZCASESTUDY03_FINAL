@@ -227,7 +227,7 @@ define root view entity ZC_CS03R_CUSTOMERS
   virtual CustomizingUrl   : abap.char(1024),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
-  virtual WarehouseText    : abap.char(30),
+  virtual WarehouseText    : abap.char(35),
 
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
   virtual WarehouseUrl     : abap.char(1024),
@@ -259,8 +259,14 @@ define root view entity ZC_CS03R_CUSTOMERS
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
   virtual PortalUrl        : abap.char(1024),
 
-          _Contacts : redirected to composition child ZC_CS03R_CONTACTS,
-          _Orders   : redirected to composition child ZC_CS03R_CUSTORDERS,
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual InvoiceAppText   : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_CUSTOMER_LINKS'
+  virtual InvoiceAppUrl    : abap.char(1024),
+
+          _Contacts  : redirected to composition child ZC_CS03R_CONTACTS,
+          _Orders    : redirected to composition child ZC_CS03R_CUSTORDERS,
           _Documents : redirected to composition child ZC_CS03R_CUST_DOC,
           _BaseEntity,
           _Invoices

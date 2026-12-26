@@ -34,6 +34,13 @@ define root view entity ZCS03I_INVOICE
         else 'Offen'
       end                  as PaymentStatus,
 
+      case $projection.PaymentStatus
+      when 'Bezahlt'      then 3
+      when 'Überfällig'   then 1
+      when 'Heute fällig' then 2
+      else 0
+      end                  as PaymentStatusCriticality,
+
       Customer.postcode    as Postcode,
       Invoice.currency     as Currency,
 

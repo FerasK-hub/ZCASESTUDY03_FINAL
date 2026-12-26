@@ -1,81 +1,84 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-@Endusertext: {
-  Label: 'Gespeicherte Musterrechnungen Team 03'
+@EndUserText: {
+  label: 'Gespeicherte Musterrechnungen Team 03'
 }
-@Objectmodel: {
-  Supportedcapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
+@ObjectModel: {
+  supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
-@Ui: {
-  Headerinfo.Title.Type: #STANDARD, 
-  Headerinfo.Title.Value: 'InvoiceNo', 
-  Headerinfo.Typename: 'Musterrechnung', 
-  Headerinfo.Typenameplural: 'Musterrechnungen'
+@UI: {
+  headerInfo.title.type: #STANDARD, 
+  headerInfo.title.value: 'InvoiceNo', 
+  headerInfo.typeName: 'Musterrechnung', 
+  headerInfo.typeNamePlural: 'Musterrechnungen'
 }
 @AccessControl.authorizationCheck: #MANDATORY
 define root view entity ZC_CS03I_INVOICE
-  provider contract TRANSACTIONAL_QUERY
+  provider contract transactional_query
   as projection on ZCS03I_INVOICE
-  association [1..1] to ZCS03I_INVOICE as _BaseEntity on $projection.CUSTOMERID = _BaseEntity.CUSTOMERID and $projection.ORDERID = _BaseEntity.ORDERID
+  association [1..1] to ZCS03I_INVOICE as _BaseEntity on $projection.Customerid = _BaseEntity.Customerid and $projection.Orderid = _BaseEntity.Orderid
 {
   key Customerid,
   key Orderid,
   InvoiceNo,
   InvoiceDate,
-  @Endusertext: {
-    Label: 'Fällig am'
+  @EndUserText: {
+    label: 'Fällig am'
   }
   DueDate,
-  @Endusertext: {
-    Label: 'Zahlung erfasst am'
+  @EndUserText: {
+    label: 'Zahlung erfasst am'
   }
   PaidAt,
-  @Endusertext: {
-    Label: 'Zahlung erfasst von', 
-    Quickinfo: 'Angelegt von Benutzer'
+  @EndUserText: {
+    label: 'Zahlung erfasst von', 
+    quickInfo: 'Angelegt von Benutzer'
   }
   PaidBy,
-  @Endusertext: {
-    Label: 'Zahlungsstatus'
+  @EndUserText: {
+    label: 'Zahlungsstatus'
   }
   PaymentStatus,
-  @Endusertext: {
-    Label: 'Postal Code', 
-    Quickinfo: 'Flight Reference Scenario: Postal Code'
+  @EndUserText: {
+    label: 'Postal Code', 
+    quickInfo: 'Flight Reference Scenario: Postal Code'
   }
+  
+  PaymentStatusCriticality,
+  
   Postcode,
   Currency,
   @Semantics: {
-    Amount.Currencycode: 'Currency'
+    amount.currencyCode: 'Currency'
   }
   NetAmount,
   @Semantics: {
-    Amount.Currencycode: 'Currency'
+    amount.currencyCode: 'Currency'
   }
   VatAmount,
   @Semantics: {
-    Amount.Currencycode: 'Currency'
+    amount.currencyCode: 'Currency'
   }
   GrossAmount,
-  @Endusertext: {
-    Label: 'Angelegt von', 
-    Quickinfo: 'Angelegt von Benutzer'
+  @EndUserText: {
+    label: 'Angelegt von', 
+    quickInfo: 'Angelegt von Benutzer'
   }
   CreatedBy,
-  @Endusertext: {
-    Label: 'Angelegt am', 
-    Quickinfo: 'Anlegedatum/-uhrzeit'
+  @EndUserText: {
+    label: 'Angelegt am', 
+    quickInfo: 'Anlegedatum/-uhrzeit'
   }
   CreatedAt,
   FileName,
   @Semantics: {
-    Mimetype: true
+    mimeType: true
   }
   MimeType,
   @Semantics: {
-    Largeobject.Contentdispositionpreference: #INLINE, 
-    Largeobject.Filename: 'FileName', 
-    Largeobject.Mimetype: 'MimeType'
+    largeObject.contentDispositionPreference: #INLINE, 
+    largeObject.fileName: 'FileName', 
+    largeObject.mimeType: 'MimeType'
   }
   PdfData,
   _BaseEntity

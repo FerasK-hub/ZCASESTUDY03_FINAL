@@ -8,7 +8,7 @@ authorization master ( instance )
 {
   internal update;
 
-  field ( readonly ) Customerid, Orderid, InvoiceNo, InvoiceDate, DueDate,
+  field ( readonly ) Customerid, Orderid, InvoiceNo, InvoiceDate, DueDate, PaymentStatusCriticality,
                      PaidAt, PaidBy, PaymentStatus, Postcode, Currency,
                      NetAmount, VatAmount, GrossAmount, CreatedBy, CreatedAt,
                      FileName, MimeType, PdfData;
@@ -17,7 +17,9 @@ authorization master ( instance )
 
   side effects
   {
-    action recordPayment affects field PaymentStatus, field PaidAt, field PaidBy;
+    action recordPayment affects field PaymentStatus, field PaidAt, field PaidBy,
+                             field PaymentStatusCriticality;
+
   }
 
   mapping for zcs03_invoice

@@ -23,11 +23,15 @@ annotate view ZCS03I_INVOICE with
 
 
   @UI.lineItem: [
-  { position: 36, label: 'Zahlungsstatus', importance: #HIGH },
+  { position: 36, label: 'Zahlungsstatus', importance: #HIGH , criticality: 'PaymentStatusCriticality',
+  criticalityRepresentation: #WITHOUT_ICON},
   { position: 100, type: #FOR_ACTION, dataAction: 'recordPayment',
     label: 'Zahlungseingang erfassen' }
-]
+  ]
   PaymentStatus;
+
+  @UI.hidden: true
+  PaymentStatusCriticality;
 
 
   @UI.hidden: true
