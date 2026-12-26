@@ -1,0 +1,15 @@
+unmanaged implementation in class ZBP_CS03R_PRT_CUSTOMER unique;
+strict ( 2 );
+
+define behavior for ZCS03R_PRT_CUSTOMER alias PortalCustomer
+lock master
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  field ( readonly ) Customerid, LocalLastChangedAt;
+
+  action editProfile parameter ZA_CS03_PRT_PROFILE result [1] $self
+  {
+    default function GetDefaultsForEditProfile;
+  }
+}

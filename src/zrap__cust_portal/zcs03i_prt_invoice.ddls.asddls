@@ -2,7 +2,7 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-define view entity ZCS03I_PRT_INVOICE
+define root view entity ZCS03I_PRT_INVOICE
   as select from ZCS03I_INVOICE as Invoice
     inner join ZCS03R_PRT_CUSTOMER as PortalCustomer
       on Invoice.Customerid = PortalCustomer.Customerid

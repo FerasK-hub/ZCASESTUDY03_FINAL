@@ -9,36 +9,38 @@ authorization master ( instance )
   internal update;
 
   field ( readonly ) Customerid, Orderid, InvoiceNo, InvoiceDate, DueDate, PaymentStatusCriticality,
-                     PaidAt, PaidBy, PaymentStatus, Postcode, Currency,
-                     NetAmount, VatAmount, GrossAmount, CreatedBy, CreatedAt,
-                     FileName, MimeType, PdfData;
+  PaidAt, PaidBy, PaymentStatus, Postcode, Currency,
+  NetAmount, VatAmount, GrossAmount, CreatedBy, CreatedAt,
+  FileName, MimeType, PdfData;
 
   action recordPayment;
 
   side effects
   {
     action recordPayment affects field PaymentStatus, field PaidAt, field PaidBy,
-                             field PaymentStatusCriticality;
+        field PaymentStatusCriticality;
 
   }
+
+  action ( authorization : none ) simulatePortalTransfer parameter ZA_CS03_PRT_PAY;
 
   mapping for zcs03_invoice
-  {
-    Customerid  = customerid;
-    Orderid     = orderid;
-    InvoiceNo   = invoice_no;
-    InvoiceDate = invoice_date;
-    DueDate     = due_date;
-    PaidAt      = paid_at;
-    PaidBy      = paid_by;
-    Currency    = currency;
-    NetAmount   = net_amount;
-    VatAmount   = vat_amount;
-    GrossAmount = gross_amount;
-    CreatedBy   = created_by;
-    CreatedAt   = created_at;
-    FileName    = file_name;
-    MimeType    = mime_type;
-    PdfData     = pdf_data;
-  }
+    {
+      Customerid  = customerid;
+      Orderid     = orderid;
+      InvoiceNo   = invoice_no;
+      InvoiceDate = invoice_date;
+      DueDate     = due_date;
+      PaidAt      = paid_at;
+      PaidBy      = paid_by;
+      Currency    = currency;
+      NetAmount   = net_amount;
+      VatAmount   = vat_amount;
+      GrossAmount = gross_amount;
+      CreatedBy   = created_by;
+      CreatedAt   = created_at;
+      FileName    = file_name;
+      MimeType    = mime_type;
+      PdfData     = pdf_data;
+    }
 }

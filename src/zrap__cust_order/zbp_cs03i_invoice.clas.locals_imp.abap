@@ -5,6 +5,8 @@ CLASS lhc_invoice DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS recordPayment FOR MODIFY
       IMPORTING keys FOR ACTION Invoice~recordPayment.
+    METHODS simulatePortalTransfer FOR MODIFY
+      keys FOR ACTION Invoice~simulatePortalTransfer.
 ENDCLASS.
 
 CLASS lhc_invoice IMPLEMENTATION.
@@ -82,5 +84,92 @@ CLASS lhc_invoice IMPLEMENTATION.
       <failed_invoice>-%action-recordPayment = if_abap_behv=>mk-on.
     ENDLOOP.
   ENDMETHOD.
+
+
+  METHOD simulatePortalTransfer.
+
+  DATA lt_payable TYPE TABLE FOR ACTION IMPORT zcs03i_invoice~recordPayment.
+
+  LOOP AT keys INTO DATA(ls_key).
+    " Die Portal-View prüft den SAP-Benutzer und das aktive Portalkonto.
+    SELECT SINGLE FROM zcs03r_prt_customer
+      FIELDS Customerid
+      WHERE Customerid = @ls_key-Customerid
+      INTO @DATA(lv_owned_customer).
+
+    IF sy-subrc <> 0.
+      APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                      %action-simulatePortalTransfer = if_abap_behv=>mk-on
+                      %fail-cause = if_abap_behv=>cause-not_found )
+        TO failed-Invoice.
+      CONTINUE.
+    ENDIF.
+
+    IF ls_key-%param-ConfirmTransfer <> abap_true.
+      APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                      %action-simulatePortalTransfer = if_abap_behv=>mk-on
+                      %fail-cause = if_abap_behv=>cause-unspecific )
+        TO failed-Invoice.
+      APPEND VALUE #(
+        Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+        %msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text = 'Bitte die simulierte Überweisung bestätigen.' ) ) TO reported-Invoice.
+      CONTINUE.
+    ENDIF.
+
+    READ ENTITIES OF zcs03i_invoice IN LOCAL MODE
+      ENTITY Invoice FIELDS ( PaidAt )
+      WITH VALUE #( ( Customerid = lv_owned_customer Orderid = ls_key-Orderid ) )
+      RESULT DATA(lt_invoice).
+
+    READ TABLE lt_invoice INDEX 1 INTO DATA(ls_invoice).
+    IF sy-subrc <> 0.
+      APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                      %action-simulatePortalTransfer = if_abap_behv=>mk-on
+                      %fail-cause = if_abap_behv=>cause-not_found )
+        TO failed-Invoice.
+      CONTINUE.
+    ENDIF.
+
+    IF ls_invoice-PaidAt IS NOT INITIAL.
+      APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                      %action-simulatePortalTransfer = if_abap_behv=>mk-on
+                      %fail-cause = if_abap_behv=>cause-disabled )
+        TO failed-Invoice.
+      APPEND VALUE #(
+        Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+        %msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text = 'Diese Rechnung ist bereits bezahlt.' ) ) TO reported-Invoice.
+      CONTINUE.
+    ENDIF.
+
+    APPEND VALUE #( Customerid = lv_owned_customer Orderid = ls_key-Orderid )
+      TO lt_payable.
+  ENDLOOP.
+
+  IF lt_payable IS INITIAL.
+    RETURN.
+  ENDIF.
+
+  " Das ist dieselbe Statusbuchung wie in der Rechnungsverwaltung.
+  MODIFY ENTITIES OF zcs03i_invoice IN LOCAL MODE
+    ENTITY Invoice EXECUTE recordPayment FROM lt_payable
+    FAILED DATA(ls_payment_failed)
+    REPORTED DATA(ls_payment_reported).
+
+  LOOP AT ls_payment_failed-Invoice INTO DATA(ls_failed).
+    APPEND VALUE #( Customerid = ls_failed-Customerid Orderid = ls_failed-Orderid
+                    %action-simulatePortalTransfer = if_abap_behv=>mk-on
+                    %fail-cause = ls_failed-%fail-cause ) TO failed-Invoice.
+  ENDLOOP.
+  APPEND LINES OF ls_payment_reported-Invoice TO reported-Invoice.
+ENDMETHOD.
+
+
+
+
+
 ENDCLASS.
 

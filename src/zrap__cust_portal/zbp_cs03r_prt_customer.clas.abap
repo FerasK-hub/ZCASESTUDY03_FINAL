@@ -1,0 +1,5 @@
+CLASS zbp_cs03r_prt_customer DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zcs03r_prt_customer.
+ENDCLASS.
+
+CLASS zbp_cs03r_prt_customer IMPLEMENTATION.
+ENDCLASS.

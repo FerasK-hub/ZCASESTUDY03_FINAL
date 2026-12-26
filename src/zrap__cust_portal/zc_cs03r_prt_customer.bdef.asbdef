@@ -1,0 +1,9 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_CS03R_PRT_CUSTOMER alias PortalCustomer
+use etag
+{
+  use action editProfile;
+  use function GetDefaultsForEditProfile;
+}

@@ -39,7 +39,10 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
       ]
   @UI.identification: [ {
     position: 10
-  } ]
+  } ,
+  { position: 5, type: #FOR_ACTION, dataAction: 'editProfile',
+  label: 'Meine Kundendaten bearbeiten' }
+  ]
   @UI.lineItem: [ {
     position: 10
   } ]

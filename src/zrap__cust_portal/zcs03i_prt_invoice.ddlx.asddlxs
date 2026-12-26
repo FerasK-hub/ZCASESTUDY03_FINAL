@@ -6,7 +6,11 @@
 }
 annotate view ZCS03I_PRT_INVOICE with
 {
-  @UI.lineItem: [ { position: 10, label: 'Rechnungsnummer', importance: #HIGH } ]
+  @UI.lineItem: [
+    { position: 10, label: 'Rechnungsnummer', importance: #HIGH },
+    { position: 5, type: #FOR_ACTION, dataAction: 'payInvoice',
+      label: 'Rechnung bezahlen' }
+  ]
   InvoiceNo;
 
   @UI.lineItem: [ { position: 20, label: 'Bestellnummer' } ]

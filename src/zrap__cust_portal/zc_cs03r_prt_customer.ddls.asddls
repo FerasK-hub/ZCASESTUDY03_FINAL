@@ -84,6 +84,8 @@ define root view entity ZC_CS03R_PRT_CUSTOMER
           PortalLogoutText,
           PortalLogoutUrl,
 
+          LocalLastChangedAt,
+
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_PRT_HEADER'
   virtual PortalOrderCount          : abap.int4,
 

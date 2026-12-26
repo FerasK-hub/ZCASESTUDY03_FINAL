@@ -13,7 +13,14 @@ annotate view ZC_CS03I_INVOICE with
     purpose: #STANDARD,
     position: 10,
     type: #IDENTIFICATION_REFERENCE
-  } ]
+  },
+  { id: 'InvoiceAmountHeader', purpose: #HEADER,
+  type: #DATAPOINT_REFERENCE, targetQualifier: 'InvoiceAmountHeader', position: 10 },
+  { id: 'InvoicePaymentHeader', purpose: #HEADER,
+  type: #DATAPOINT_REFERENCE, targetQualifier: 'InvoicePaymentHeader', position: 20 },
+  { id: 'InvoiceDueDateHeader', purpose: #HEADER, label: 'Fälligkeit',
+  type: #FIELDGROUP_REFERENCE, targetQualifier: 'InvoiceDueDateHeader', position: 30 }
+   ]
   @EndUserText.label: 'Kundennummer'
   @UI.identification: [ { position: 10, label: 'Kundennummer' } ]
   @UI.lineItem: [ { position: 10, label: 'Kundennummer' } ]
@@ -38,6 +45,11 @@ annotate view ZC_CS03I_INVOICE with
   @EndUserText.label: 'Fällig am'
   @UI.identification: [ { position: 50, label: 'Fällig am' } ]
   @UI.lineItem: [ { position: 50, label: 'Fällig am' } ]
+  @UI.fieldGroup: [ {
+  qualifier: 'InvoiceDueDateHeader',
+  position: 10,
+  label: 'Fällig am'
+} ]
   DueDate;
 
   @EndUserText.label: 'Zahlung erfasst am'
@@ -59,6 +71,9 @@ annotate view ZC_CS03I_INVOICE with
     { position: 180, type: #FOR_ACTION, dataAction: 'recordPayment',
       label: 'Zahlungseingang erfassen' }
   ]
+  @UI.dataPoint: { qualifier: 'InvoicePaymentHeader', title: 'Zahlungsstatus',
+  criticality: 'PaymentStatusCriticality',
+  criticalityRepresentation: #WITHOUT_ICON }
   PaymentStatus;
 
   @UI.hidden: true
@@ -83,6 +98,7 @@ annotate view ZC_CS03I_INVOICE with
   @EndUserText.label: 'Bruttobetrag'
   @UI.identification: [ { position: 120, label: 'Bruttobetrag' } ]
   @UI.lineItem: [ { position: 120, label: 'Bruttobetrag' } ]
+  @UI.dataPoint: { qualifier: 'InvoiceAmountHeader', title: 'Rechnungsbetrag' }
   GrossAmount;
 
   @EndUserText.label: 'Erstellt von'

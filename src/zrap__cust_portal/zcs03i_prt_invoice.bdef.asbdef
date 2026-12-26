@@ -1,0 +1,16 @@
+unmanaged implementation in class ZBP_CS03I_PRT_INVOICE unique;
+strict ( 2 );
+
+define behavior for ZCS03I_PRT_INVOICE alias PortalInvoice
+lock master
+authorization master ( instance )
+{
+  field ( readonly ) Customerid, Orderid;
+
+  action ( features : instance ) payInvoice parameter ZA_CS03_PRT_PAY;
+
+  side effects
+  {
+    action payInvoice affects field PaymentStatus, field PaymentStatusCriticality;
+  }
+}
