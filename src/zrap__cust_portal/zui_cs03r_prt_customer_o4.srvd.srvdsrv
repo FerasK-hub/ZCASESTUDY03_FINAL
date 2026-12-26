@@ -6,8 +6,10 @@
     name: 'ZC_CS03R_PRT_CUSTOMER'
   }
 }
-define service ZUI_CS03R_PRT_CUSTOMER_O4 provider contracts odata_v4_ui {
+define service ZUI_CS03R_PRT_CUSTOMER_O4
+  provider contracts odata_v4_ui {
   expose ZC_CS03R_PRT_CUSTOMER;
   expose ZC_CS03R_PRT_ORDER;
   expose ZC_CS03R_PRT_ITEM;
+  expose ZCS03I_PRT_INVOICE;
 }

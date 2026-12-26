@@ -21,13 +21,22 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
   targetQualifier: 'PortalSession'
   },
   {
-    label: 'Bestellungen',
+    label: 'Meine Bestellungen',
     id: 'Items',
     purpose: #STANDARD,
     position: 11 ,
     type: #LINEITEM_REFERENCE,
     targetElement: '_Orders'
-  } ]
+  } ,
+      { id: 'MyInvoices', purpose: #STANDARD, type: #LINEITEM_REFERENCE,
+      label: 'Meine Rechnungen', position: 30, targetElement: '_Invoices' },
+      { id: 'PortalOrdersHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+  targetQualifier: 'PortalOrdersHeader', position: 110 },
+  { id: 'PortalOpenInvoicesHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+  targetQualifier: 'PortalOpenInvoicesHeader', position: 120 },
+  { id: 'PortalOverdueInvoicesHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+  targetQualifier: 'PortalOverdueInvoicesHeader', position: 130 }
+      ]
   @UI.identification: [ {
     position: 10
   } ]
@@ -185,5 +194,21 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
   @UI.hidden: true
   PortalLogoutUrl;
 
+  @UI.dataPoint: { qualifier: 'PortalOrdersHeader', title: 'Meine Bestellungen' }
+  PortalOrderCount;
+
+  @UI.dataPoint: { qualifier: 'PortalOpenInvoicesHeader', title: 'Offene Rechnungen',
+    criticality: 'PortalOpenCriticality' }
+  PortalOpenInvoiceCount;
+
+  @UI.dataPoint: { qualifier: 'PortalOverdueInvoicesHeader', title: 'Überfällige Rechnungen',
+    criticality: 'PortalOverdueCriticality' }
+  PortalOverdueInvoiceCount;
+
+  @UI.hidden: true
+  PortalOpenCriticality;
+
+  @UI.hidden: true
+  PortalOverdueCriticality;
 
 }
