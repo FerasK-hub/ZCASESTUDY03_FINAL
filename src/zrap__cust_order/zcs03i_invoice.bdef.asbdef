@@ -1,0 +1,42 @@
+managed implementation in class zbp_cs03i_invoice unique;
+strict ( 2 );
+
+define behavior for ZCS03I_INVOICE alias Invoice
+persistent table zcs03_invoice
+lock master
+authorization master ( instance )
+{
+  internal update;
+
+  field ( readonly ) Customerid, Orderid, InvoiceNo, InvoiceDate, DueDate,
+                     PaidAt, PaidBy, PaymentStatus, Postcode, Currency,
+                     NetAmount, VatAmount, GrossAmount, CreatedBy, CreatedAt,
+                     FileName, MimeType, PdfData;
+
+  action recordPayment;
+
+  side effects
+  {
+    action recordPayment affects field PaymentStatus, field PaidAt, field PaidBy;
+  }
+
+  mapping for zcs03_invoice
+  {
+    Customerid  = customerid;
+    Orderid     = orderid;
+    InvoiceNo   = invoice_no;
+    InvoiceDate = invoice_date;
+    DueDate     = due_date;
+    PaidAt      = paid_at;
+    PaidBy      = paid_by;
+    Currency    = currency;
+    NetAmount   = net_amount;
+    VatAmount   = vat_amount;
+    GrossAmount = gross_amount;
+    CreatedBy   = created_by;
+    CreatedAt   = created_at;
+    FileName    = file_name;
+    MimeType    = mime_type;
+    PdfData     = pdf_data;
+  }
+}

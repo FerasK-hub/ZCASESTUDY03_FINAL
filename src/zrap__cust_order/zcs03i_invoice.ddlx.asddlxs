@@ -18,6 +18,18 @@ annotate view ZCS03I_INVOICE with
   @UI.lineItem: [ { position: 30, label: 'Rechnungsdatum' } ]
   InvoiceDate;
 
+  @UI.lineItem: [ { position: 35, label: 'Fällig am', importance: #HIGH } ]
+  DueDate;
+
+
+  @UI.lineItem: [
+  { position: 36, label: 'Zahlungsstatus', importance: #HIGH },
+  { position: 100, type: #FOR_ACTION, dataAction: 'recordPayment',
+    label: 'Zahlungseingang erfassen' }
+]
+  PaymentStatus;
+
+
   @UI.hidden: true
   Postcode;
 
