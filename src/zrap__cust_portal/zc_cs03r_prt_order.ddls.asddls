@@ -1,54 +1,57 @@
 @Metadata.allowExtensions: true
 @Metadata.ignorePropagatedAnnotations: true
-@Endusertext: {
-  Label: 'Meine Bestellungen'
+@EndUserText: {
+  label: 'Meine Bestellungen'
 }
-@Objectmodel: {
-  Supportedcapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
+@ObjectModel: {
+  supportedCapabilities: [ #UI_PROVIDER_PROJECTION_SOURCE ]
 }
 @AccessControl.authorizationCheck: #MANDATORY
 define view entity ZC_CS03R_PRT_ORDER
   as projection on ZCS03R_PRT_ORDER
-  association [1..1] to ZCS03R_PRT_ORDER as _BaseEntity on $projection.CUSTOMERID = _BaseEntity.CUSTOMERID and $projection.ORDERID = _BaseEntity.ORDERID
+  association [1..1] to ZCS03R_PRT_ORDER as _BaseEntity on $projection.Customerid = _BaseEntity.Customerid and $projection.Orderid = _BaseEntity.Orderid
 {
-  @Endusertext: {
-    Label: 'Kundennummer', 
-    Quickinfo: 'Datenelement Kunde'
+  @EndUserText: {
+    label: 'Kundennummer', 
+    quickInfo: 'Datenelement Kunde'
   }
   key Customerid,
-  @Endusertext: {
-    Label: 'Bestellnummer', 
-    Quickinfo: 'Order'
+  @EndUserText: {
+    label: 'Bestellnummer', 
+    quickInfo: 'Order'
   }
   key Orderid,
-  @Endusertext: {
-    Label: 'Bestelldatum', 
-    Quickinfo: 'order date'
+  @EndUserText: {
+    label: 'Bestelldatum', 
+    quickInfo: 'order date'
   }
   OrderDate,
-  @Endusertext: {
-    Label: 'Bestellbetrag', 
-    Quickinfo: 'Order total'
+  @EndUserText: {
+    label: 'Bestellbetrag', 
+    quickInfo: 'Order total'
   }
   @Semantics: {
-    Amount.Currencycode: 'Currency'
+    amount.currencyCode: 'Currency'
   }
   OrderTotal,
-  @Endusertext: {
-    Label: 'Währung', 
-    Quickinfo: 'CURRENCY'
+  @EndUserText: {
+    label: 'Währung', 
+    quickInfo: 'CURRENCY'
   }
   Currency,
-  @Endusertext: {
-    Label: 'Bestellstatus', 
-    Quickinfo: 'order status'
+  @EndUserText: {
+    label: 'Bestellstatus', 
+    quickInfo: 'order status'
   }
   Status,
-  @Endusertext: {
-    Label: 'Postal Code', 
-    Quickinfo: 'Flight Reference Scenario: Postal Code'
+  @EndUserText: {
+    label: 'Postal Code', 
+    quickInfo: 'Flight Reference Scenario: Postal Code'
   }
   Postcode,
+  
+  StatusText,
+  
   _Customer : redirected to parent ZC_CS03R_PRT_CUSTOMER,
   _Items : redirected to composition child ZC_CS03R_PRT_ITEM,
   _BaseEntity

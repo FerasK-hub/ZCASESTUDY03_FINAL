@@ -10,6 +10,7 @@ use etag
 
   use action addWishItem;
   use action removeWishItem;
+  use association _Orders;
 
 }
 
@@ -24,4 +25,11 @@ use etag
   use function GetDefaultsForChangeWishQty;
 
   use action sendWishRequest;
+}
+
+define behavior for ZC_CS03R_PRT_ORDER alias PortalOrder
+use etag
+{
+  use association _Customer;
+  use action cancelPortalOrder;
 }

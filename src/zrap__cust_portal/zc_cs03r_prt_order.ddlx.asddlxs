@@ -76,6 +76,17 @@ annotate view ZC_CS03R_PRT_ORDER with
   Status;
   
   @UI.identification: [ {
+    position: 51 
+  } ]
+  @UI.lineItem: [ {
+    position: 51 
+  } ,
+  { position: 60, type: #FOR_ACTION, dataAction: 'cancelPortalOrder',
+  label: 'Bestellung stornieren' }
+  ]
+  StatusText;
+  
+  @UI.identification: [ {
     position: 60 
   } ]
   @UI.lineItem: [ {

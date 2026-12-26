@@ -15,6 +15,8 @@ etag master LocalLastChangedAt
 
   association _Wishlist { create ( authorization : update ); }
 
+  association _Orders;
+
   action ( authorization : update ) addWishItem parameter ZA_CS03_WISH_ADD;
   action ( authorization : update ) removeWishItem parameter ZA_CS03_WISH_REMOVE;
 
@@ -65,4 +67,20 @@ etag dependent by _Customer
 
   }
 
+}
+
+define behavior for ZCS03R_PRT_ORDER alias PortalOrder
+lock dependent by _Customer
+authorization dependent by _Customer
+etag dependent by _Customer
+{
+  field ( readonly ) Customerid, Orderid, Status, StatusText;
+  association _Customer;
+
+  action ( authorization : update, features : instance ) cancelPortalOrder;
+
+  side effects
+  {
+    action cancelPortalOrder affects field Status, field StatusText;
+  }
 }

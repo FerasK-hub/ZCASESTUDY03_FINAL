@@ -1,3 +1,152 @@
+CLASS lhc_portalorder DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    CONSTANTS lc_cancelled TYPE zcs03r_prt_order-status VALUE 'BS'.
+
+    METHODS read FOR READ
+      IMPORTING keys FOR READ PortalOrder RESULT result.
+    METHODS read_customer FOR READ
+      IMPORTING keys   FOR READ PortalOrder\_Customer FULL result_requested
+      RESULT    result LINK association_links.
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      IMPORTING keys REQUEST requested_features FOR PortalOrder RESULT result.
+    METHODS cancelPortalOrder FOR MODIFY
+      IMPORTING keys FOR ACTION PortalOrder~cancelPortalOrder.
+
+    METHODS read_order
+      IMPORTING iv_customerid   TYPE zcs03r_prt_order-customerid
+                iv_orderid      TYPE zcs03r_prt_order-orderid
+      RETURNING VALUE(rs_order) TYPE zcs03r_prt_order.
+ENDCLASS.
+
+CLASS lhc_portalorder IMPLEMENTATION.
+  METHOD read_order.
+    SELECT SINGLE FROM zcs03r_prt_order
+      FIELDS *
+      WHERE Customerid = @iv_customerid AND Orderid = @iv_orderid
+      INTO @rs_order.
+  ENDMETHOD.
+
+  METHOD read.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_order) = read_order( iv_customerid = ls_key-Customerid
+                                   iv_orderid = ls_key-Orderid ).
+      IF ls_order IS INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-PortalOrder.
+      ELSE.
+        APPEND CORRESPONDING #( ls_order ) TO result.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD read_customer.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_order) = read_order( iv_customerid = ls_key-Customerid
+                                   iv_orderid = ls_key-Orderid ).
+      IF ls_order IS INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-PortalOrder.
+        CONTINUE.
+      ENDIF.
+
+      SELECT SINGLE FROM zcs03r_prt_customer
+        FIELDS *
+        WHERE Customerid = @ls_order-Customerid
+        INTO @DATA(ls_customer).
+      IF sy-subrc <> 0.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-PortalOrder.
+        CONTINUE.
+      ENDIF.
+
+      APPEND VALUE #( source-Customerid = ls_order-Customerid
+                      source-Orderid = ls_order-Orderid
+                      target-Customerid = ls_customer-Customerid ) TO association_links.
+      IF result_requested = abap_true.
+        APPEND CORRESPONDING #( ls_customer ) TO result.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD get_instance_features.
+    IF requested_features-%action-cancelPortalOrder <> if_abap_behv=>mk-on.
+      RETURN.
+    ENDIF.
+
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_order) = read_order( iv_customerid = ls_key-Customerid
+                                   iv_orderid = ls_key-Orderid ).
+      IF ls_order IS INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-PortalOrder.
+        CONTINUE.
+      ENDIF.
+
+      APPEND VALUE #(
+        Customerid = ls_order-Customerid Orderid = ls_order-Orderid
+        %action-cancelPortalOrder = COND #(
+          WHEN ls_order-Status = lc_cancelled THEN if_abap_behv=>fc-o-disabled
+          ELSE if_abap_behv=>fc-o-enabled ) ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD cancelPortalOrder.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_order) = read_order( iv_customerid = ls_key-Customerid
+                                   iv_orderid = ls_key-Orderid ).
+      IF ls_order IS INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %action-cancelPortalOrder = if_abap_behv=>mk-on
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-PortalOrder.
+        CONTINUE.
+      ENDIF.
+
+      IF ls_order-Status = lc_cancelled.
+        CONTINUE.
+      ENDIF.
+
+      MODIFY ENTITIES OF zcs03r_customers
+        ENTITY zcs03r_custorders
+        UPDATE FIELDS ( Status )
+        WITH VALUE #( ( Customerid = ls_order-Customerid Orderid = ls_order-Orderid
+                        %is_draft = if_abap_behv=>mk-off Status = lc_cancelled ) )
+        FAILED DATA(ls_update_failed)
+        REPORTED DATA(ls_update_reported).
+
+      LOOP AT ls_update_reported-zcs03r_custorders INTO DATA(ls_message).
+        CHECK ls_message-%msg IS BOUND.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %msg = ls_message-%msg ) TO reported-PortalOrder.
+      ENDLOOP.
+
+      IF ls_update_failed IS NOT INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+                        %action-cancelPortalOrder = if_abap_behv=>mk-on
+                        %fail-cause = if_abap_behv=>cause-unspecific )
+          TO failed-PortalOrder.
+        APPEND VALUE #(
+          Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = 'Die Bestellung konnte nicht storniert werden.' ) )
+          TO reported-PortalOrder.
+        CONTINUE.
+      ENDIF.
+
+      APPEND VALUE #(
+        Customerid = ls_key-Customerid Orderid = ls_key-Orderid
+        %msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-success
+          text = 'Bestellung storniert.' ) ) TO reported-PortalOrder.
+    ENDLOOP.
+  ENDMETHOD.
+ENDCLASS.
+
 
 
 
