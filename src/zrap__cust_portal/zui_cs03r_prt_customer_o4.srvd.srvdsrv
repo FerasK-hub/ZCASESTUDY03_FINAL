@@ -12,4 +12,6 @@ define service ZUI_CS03R_PRT_CUSTOMER_O4
   expose ZC_CS03R_PRT_ORDER;
   expose ZC_CS03R_PRT_ITEM;
   expose ZCS03I_PRT_INVOICE;
+  expose ZC_CS03R_PRT_WISH;
+  expose ZCS03VH_ARTICLE;
 }

@@ -1,0 +1,28 @@
+@Metadata.layer: #CORE
+annotate view ZC_CS03R_PRT_WISH with
+{
+  @UI.hidden: true
+  Customerid;
+
+  @EndUserText.label: 'Produktbild'
+  @UI.lineItem: [ { position: 10, importance: #HIGH } ]
+  ImageUrl;
+
+  @EndUserText.label: 'Artikelnummer'
+  @UI.lineItem: [ { position: 20 } ]
+  Itemid;
+
+  @EndUserText.label: 'Artikelbezeichnung'
+  @UI.lineItem: [ { position: 30, importance: #HIGH } ]
+  Itemdescription;
+
+  @EndUserText.label: 'Wunschmenge (ST)'
+  @UI.lineItem: [
+    { position: 40, importance: #HIGH },
+    { position: 50, type: #FOR_ACTION, dataAction: 'changeWishQty',
+      label: 'Wunschmenge ändern' },
+      { position: 60, type: #FOR_ACTION, dataAction: 'sendWishRequest',
+  invocationGrouping: #CHANGE_SET, label: 'Bestellanfrage senden' }
+  ]
+  Quantity;
+}

@@ -15,6 +15,15 @@ etag master LocalLastChangedAt
 
   association _Wishlist { create ( authorization : update ); }
 
+  action ( authorization : update ) addWishItem parameter ZA_CS03_WISH_ADD;
+  action ( authorization : update ) removeWishItem parameter ZA_CS03_WISH_REMOVE;
+
+  side effects
+  {
+    action addWishItem affects entity _Wishlist;
+    action removeWishItem affects entity _Wishlist;
+  }
+
 }
 
 define behavior for ZCS03R_PRT_WISH alias WishlistItem
@@ -30,4 +39,19 @@ etag dependent by _Customer
   field ( mandatory ) Quantity;
 
   association _Customer;
+
+  action ( authorization : update ) changeWishQty parameter ZA_CS03_WISH_QTY
+  {
+    default function GetDefaultsForChangeWishQty;
+  }
+
+  action ( authorization : update ) sendWishRequest;
+
+  side effects
+  {
+    action changeWishQty affects field Quantity;
+
+    action sendWishRequest affects entity _Customer;
+  }
+
 }

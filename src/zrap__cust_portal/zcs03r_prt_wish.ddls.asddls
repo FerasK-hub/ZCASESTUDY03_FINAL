@@ -13,7 +13,7 @@ define view entity ZCS03R_PRT_WISH
     on $projection.Customerid = _Customer.Customerid
 {
       @EndUserText.label: 'Kundennummer'
-  key Wish.customerid as Customerid,
+key cast( Wish.customerid as zcustomerid08 ) as Customerid,
 
       @EndUserText.label: 'Artikelnummer'
   key Wish.itemid as Itemid,

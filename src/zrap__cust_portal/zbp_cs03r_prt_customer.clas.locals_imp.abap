@@ -1,4 +1,7 @@
 
+
+
+
 CLASS lcl_cs03_wishlist DEFINITION FINAL.
   PUBLIC SECTION.
     TYPES tt_items TYPE SORTED TABLE OF zcs03r_prt_wish
@@ -8,10 +11,10 @@ CLASS lcl_cs03_wishlist DEFINITION FINAL.
       IMPORTING iv_customerid   TYPE zcs03r_prt_customer-customerid
       RETURNING VALUE(rv_owned) TYPE abap_bool.
     CLASS-METHODS read_customer_for_item
-      IMPORTING iv_customerid      TYPE zcs03_prt_wish-customerid
+      IMPORTING iv_customerid      TYPE zcs03r_prt_wish-customerid
       RETURNING VALUE(rs_customer) TYPE zcs03r_prt_customer.
     CLASS-METHODS read_items
-      IMPORTING iv_customerid   TYPE zcs03_prt_wish-customerid
+      IMPORTING iv_customerid   TYPE zcs03r_prt_wish-customerid
       RETURNING VALUE(rt_items) TYPE tt_items.
     CLASS-METHODS stage
       IMPORTING is_item    TYPE zcs03r_prt_wish
@@ -78,7 +81,7 @@ CLASS lcl_cs03_wishlist IMPLEMENTATION.
 
     LOOP AT gt_changes INTO DATA(ls_change).
       DATA(ls_row) = VALUE zcs03_prt_wish(
-        client = sy-mandt customerid = ls_change-customerid
+        client = sy-mandt customerid = CONV zcs03_prt_wish-customerid( ls_change-customerid )
         itemid = ls_change-itemid quantity = ls_change-quantity ).
       IF ls_change-deleted = abap_true.
         APPEND ls_row TO lt_deletes.
@@ -87,9 +90,11 @@ CLASS lcl_cs03_wishlist IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    IF lt_deletes IS NOT INITIAL.
-      DELETE zcs03_prt_wish FROM TABLE @lt_deletes.
-    ENDIF.
+    LOOP AT lt_deletes INTO DATA(ls_delete).
+      DELETE FROM zcs03_prt_wish
+        WHERE customerid = @ls_delete-customerid
+          AND itemid     = @ls_delete-itemid.
+    ENDLOOP.
     IF lt_upserts IS NOT INITIAL.
       MODIFY zcs03_prt_wish FROM TABLE @lt_upserts.
     ENDIF.
@@ -99,6 +104,8 @@ CLASS lcl_cs03_wishlist IMPLEMENTATION.
     CLEAR gt_changes.
   ENDMETHOD.
 ENDCLASS.
+
+
 
 
 
@@ -124,6 +131,11 @@ CLASS lhc_portalcustomer DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS read_wishlist FOR READ
       IMPORTING keys   FOR READ PortalCustomer\_Wishlist FULL result_requested
       RESULT    result LINK association_links.
+    METHODS addwishitem FOR MODIFY
+       keys FOR ACTION portalcustomer~addwishitem.
+
+    METHODS removewishitem FOR MODIFY
+       keys FOR ACTION portalcustomer~removewishitem.
 
 ENDCLASS.
 
@@ -145,12 +157,11 @@ CLASS lhc_portalcustomer IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      DATA(lv_customerid) = CONV zcs03_prt_wish-customerid( ls_parent-Customerid ).
-      DATA(lt_items) = lcl_cs03_wishlist=>read_items( lv_customerid ).
+      DATA(lt_items) = lcl_cs03_wishlist=>read_items( ls_parent-Customerid ).
       LOOP AT ls_parent-%target INTO DATA(ls_input).
         DATA(lv_error) = CONV string( '' ).
         DATA(ls_item) = VALUE zcs03r_prt_wish(
-          Customerid = lv_customerid
+          Customerid = ls_parent-Customerid
           Itemid     = ls_input-Itemid
           Quantity   = ls_input-Quantity ).
 
@@ -201,8 +212,7 @@ CLASS lhc_portalcustomer IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      DATA(lv_customerid) = CONV zcs03_prt_wish-customerid( ls_key-Customerid ).
-      DATA(lt_items) = lcl_cs03_wishlist=>read_items( lv_customerid ).
+      DATA(lt_items) = lcl_cs03_wishlist=>read_items( ls_key-Customerid ).
       LOOP AT lt_items INTO DATA(ls_item).
         APPEND VALUE #( source-Customerid = ls_key-Customerid
                         target-Customerid = ls_item-Customerid
@@ -213,6 +223,7 @@ CLASS lhc_portalcustomer IMPLEMENTATION.
       ENDLOOP.
     ENDLOOP.
   ENDMETHOD.
+
 
 
 
@@ -392,6 +403,67 @@ CLASS lhc_portalcustomer IMPLEMENTATION.
                       %param = CORRESPONDING #( ls_profile ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
+
+
+
+  METHOD addWishItem.
+    LOOP AT keys INTO DATA(ls_key).
+      " CREATE BY ASSOCIATION prüft Kundenzuordnung, Artikel und Wunschmenge.
+      MODIFY ENTITIES OF zcs03r_prt_customer IN LOCAL MODE
+        ENTITY PortalCustomer CREATE BY \_Wishlist
+        FIELDS ( Itemid Quantity )
+        WITH VALUE #( (
+          Customerid = ls_key-Customerid
+          %target = VALUE #( (
+            %cid     = |W{ ls_key-Customerid }{ ls_key-%param-Itemid }|
+            Itemid   = ls_key-%param-Itemid
+            Quantity = ls_key-%param-Quantity ) ) ) )
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+
+      LOOP AT ls_reported-WishlistItem INTO DATA(ls_message).
+        CHECK ls_message-%msg IS BOUND.
+        APPEND VALUE #( Customerid = ls_key-Customerid %msg = ls_message-%msg )
+          TO reported-PortalCustomer.
+      ENDLOOP.
+
+      IF ls_failed IS NOT INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid
+                        %action-addWishItem = if_abap_behv=>mk-on
+                        %fail-cause = if_abap_behv=>cause-unspecific )
+          TO failed-PortalCustomer.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+
+  METHOD removeWishItem.
+    LOOP AT keys INTO DATA(ls_key).
+      " Der Kundenbezug stammt aus dem Aktionsschlüssel der Portal-Kundenseite.
+      MODIFY ENTITIES OF zcs03r_prt_customer IN LOCAL MODE
+        ENTITY WishlistItem DELETE FROM VALUE #( (
+          Customerid = CONV zcs03r_prt_wish-customerid( ls_key-Customerid )
+          Itemid     = ls_key-%param-Itemid ) )
+        FAILED DATA(ls_failed).
+
+      IF ls_failed IS NOT INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid
+                        %action-removeWishItem = if_abap_behv=>mk-on
+                        %fail-cause = if_abap_behv=>cause-unspecific )
+          TO failed-PortalCustomer.
+        APPEND VALUE #(
+          Customerid = ls_key-Customerid
+          %msg = new_message_with_text(
+            severity = if_abap_behv_message=>severity-error
+            text = 'Der Artikel wurde in deiner Merkliste nicht gefunden.' ) )
+          TO reported-PortalCustomer.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+
 ENDCLASS.
 
 CLASS lhc_wishlistitem DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -407,9 +479,18 @@ CLASS lhc_wishlistitem DEFINITION INHERITING FROM cl_abap_behavior_handler.
       RESULT    result LINK association_links.
 
     METHODS find_item
-      IMPORTING iv_customerid  TYPE zcs03_prt_wish-customerid
+      IMPORTING iv_customerid  TYPE zcs03r_prt_wish-customerid
                 iv_itemid      TYPE zcs03_prt_wish-itemid
       RETURNING VALUE(rs_item) TYPE zcs03r_prt_wish.
+
+    METHODS changeWishQty FOR MODIFY
+      IMPORTING keys FOR ACTION WishlistItem~changeWishQty.
+    METHODS GetDefaultsForChangeWishQty FOR READ
+      IMPORTING keys   FOR FUNCTION WishlistItem~GetDefaultsForChangeWishQty
+      RESULT    result.
+
+    METHODS sendWishRequest FOR MODIFY
+      IMPORTING keys FOR ACTION WishlistItem~sendWishRequest.
 ENDCLASS.
 
 CLASS lhc_wishlistitem IMPLEMENTATION.
@@ -501,16 +582,97 @@ CLASS lhc_wishlistitem IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      APPEND VALUE #( source-Customerid = ls_item-Customerid
-                      source-Itemid = ls_item-Itemid
-                      target-Customerid = ls_customer-Customerid ) TO association_links.
+      APPEND VALUE #(
+   source-Customerid = ls_item-Customerid
+   source-Itemid     = ls_item-Itemid
+   target-Customerid = ls_customer-Customerid
+      ) TO association_links.
 
       IF result_requested = abap_true.
         APPEND CORRESPONDING #( ls_customer ) TO result.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
+
+  METHOD GetDefaultsForChangeWishQty.
+    LOOP AT keys INTO DATA(ls_key).
+      DATA(ls_item) = find_item( iv_customerid = ls_key-Customerid
+                                    iv_itemid = ls_key-Itemid ).
+      IF ls_item IS INITIAL.
+        APPEND VALUE #( Customerid = ls_key-Customerid Itemid = ls_key-Itemid
+                        %fail-cause = if_abap_behv=>cause-not_found )
+          TO failed-WishlistItem.
+        CONTINUE.
+      ENDIF.
+
+      APPEND VALUE #( Customerid = ls_item-Customerid Itemid = ls_item-Itemid
+                      %param-Quantity = ls_item-Quantity ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD changeWishQty.
+    LOOP AT keys INTO DATA(ls_key).
+      MODIFY ENTITIES OF zcs03r_prt_customer IN LOCAL MODE
+        ENTITY WishlistItem UPDATE FIELDS ( Quantity )
+        WITH VALUE #( ( Customerid = ls_key-Customerid Itemid = ls_key-Itemid
+                        Quantity = ls_key-%param-Quantity ) )
+        FAILED DATA(ls_failed)
+        REPORTED DATA(ls_reported).
+
+      APPEND LINES OF ls_reported-WishlistItem TO reported-WishlistItem.
+      LOOP AT ls_failed-WishlistItem INTO DATA(ls_failure).
+        APPEND VALUE #( Customerid = ls_failure-Customerid Itemid = ls_failure-Itemid
+                        %action-changeWishQty = if_abap_behv=>mk-on
+                        %fail-cause = ls_failure-%fail-cause )
+          TO failed-WishlistItem.
+      ENDLOOP.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD sendWishRequest.
+
+    IF keys IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    DATA lt_selected TYPE lcl_cs03_wishlist=>tt_items.
+    LOOP AT keys INTO DATA(ls_key).
+      " find_item liest ausschließlich die eigene Merkliste.
+      DATA(ls_item) = find_item( iv_customerid = ls_key-Customerid
+                                 iv_itemid    = ls_key-Itemid ).
+      IF ls_item IS INITIAL.
+        APPEND VALUE #(
+          Customerid = ls_key-Customerid
+          Itemid     = ls_key-Itemid
+          %fail-cause = if_abap_behv=>cause-not_found
+          %action-sendWishRequest = if_abap_behv=>mk-on )
+          TO failed-WishlistItem.
+        CONTINUE.
+      ENDIF.
+      INSERT ls_item INTO TABLE lt_selected.
+    ENDLOOP.
+
+    IF failed-WishlistItem IS NOT INITIAL.
+      APPEND new_message_with_text(
+        severity = if_abap_behv_message=>severity-error
+        text = 'Artikel in der Merkliste nicht gefunden.' )
+        TO reported-%other.
+      RETURN.
+    ENDIF.
+
+    LOOP AT lt_selected INTO ls_item.
+      lcl_cs03_wishlist=>stage( is_item = ls_item iv_deleted = abap_true ).
+    ENDLOOP.
+
+    APPEND new_message_with_text(
+      severity = if_abap_behv_message=>severity-success
+      text = 'Bestellanfrage simuliert.' )
+      TO reported-%other.
+  ENDMETHOD.
+
+
 ENDCLASS.
+
 
 CLASS lsc_zcs03r_prt_customer DEFINITION INHERITING FROM cl_abap_behavior_saver.
   PROTECTED SECTION.
@@ -532,6 +694,9 @@ CLASS lsc_zcs03r_prt_customer IMPLEMENTATION.
     lcl_cs03_wishlist=>clear_buffer( ).
   ENDMETHOD.
 ENDCLASS.
+
+
+
 
 
 

@@ -35,13 +35,19 @@ annotate view ZC_CS03R_PRT_CUSTOMER with
   { id: 'PortalOpenInvoicesHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
   targetQualifier: 'PortalOpenInvoicesHeader', position: 120 },
   { id: 'PortalOverdueInvoicesHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
-  targetQualifier: 'PortalOverdueInvoicesHeader', position: 130 }
+  targetQualifier: 'PortalOverdueInvoicesHeader', position: 130 },
+  { id: 'Wishlist', type: #LINEITEM_REFERENCE, label: 'Merkliste',
+  targetElement: '_Wishlist', position: 40 }
       ]
   @UI.identification: [ {
     position: 10
   } ,
   { position: 5, type: #FOR_ACTION, dataAction: 'editProfile',
-  label: 'Meine Kundendaten bearbeiten' }
+  label: 'Meine Kundendaten bearbeiten' },
+  { position: 6, type: #FOR_ACTION, dataAction: 'addWishItem',
+  label: 'Artikel hinzufügen' },
+  { position: 7, type: #FOR_ACTION, dataAction: 'removeWishItem',
+  label: 'Artikel aus Merkliste entfernen' }
   ]
   @UI.lineItem: [ {
     position: 10
