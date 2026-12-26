@@ -274,7 +274,7 @@ CLASS zcl_cs03_order_pdf IMPLEMENTATION.
     " Primaerschluessel innerhalb derselben Datenbank-LUW reservieren.
     " Erst ein erfolgreicher INSERT berechtigt zum Abruf einer Nummer.
     DATA(ls_reservation) = ls_document-invoice.
-    ls_reservation-due_date = ls_reservation-invoice_date + 14.
+    ls_reservation-due_date = ls_reservation-invoice_date + 1.
     INSERT zcs03_invoice FROM @ls_reservation.
     IF sy-subrc <> 0.
       CLEAR rs_invoice.
