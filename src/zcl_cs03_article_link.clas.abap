@@ -5,7 +5,11 @@ ENDCLASS.
 
 CLASS zcl_cs03_article_link IMPLEMENTATION.
   METHOD if_sadl_exit_calc_element_read~get_calculation_info.
-    INSERT `FACTORYWAREHOUSE` INTO TABLE et_requested_orig_elements.
+    IF iv_entity = 'ZC_CS03R_ORDERITEMS'.
+      INSERT `ITEMID` INTO TABLE et_requested_orig_elements.
+    ELSE.
+      INSERT `FACTORYWAREHOUSE` INTO TABLE et_requested_orig_elements.
+    ENDIF.
   ENDMETHOD.
 
   METHOD if_sadl_exit_calc_element_read~calculate.
@@ -25,10 +29,28 @@ CLASS zcl_cs03_article_link IMPLEMENTATION.
       `CsaUghYfscH77DDDE77ni%5DsnWgDGfsk%5CsaUghYfscH/flp.html?sap-ui-xx-viewCache=false&sap-ui` &&
       `-language=DE&sap-client=100#app-preview&/`.
 
-    DO lines( it_original_data ) TIMES.
-      APPEND VALUE #( articleadmintext = 'Artikelverwaltung öffnen'
-                      articleadminurl  = lv_url ) TO lt_links.
-    ENDDO.
+    LOOP AT it_original_data ASSIGNING FIELD-SYMBOL(<source>).
+      APPEND INITIAL LINE TO lt_links ASSIGNING FIELD-SYMBOL(<link>).
+
+      ASSIGN COMPONENT 'ITEMID' OF STRUCTURE <source> TO FIELD-SYMBOL(<itemid>).
+      IF sy-subrc = 0.
+        IF <itemid> IS INITIAL.
+          CONTINUE.
+        ENDIF.
+
+        DATA(lv_itemid) = CONV string( <itemid> ).
+        REPLACE ALL OCCURRENCES OF `'` IN lv_itemid WITH `''`.
+        DATA(lv_url_itemid) = escape(
+          val    = lv_itemid
+          format = cl_abap_format=>e_url_full ).
+
+        <link>-articleadminurl = lv_url &&
+          |Articles(Itemid='{ lv_url_itemid }',IsActiveEntity=true)|.
+      ELSE.
+        <link>-articleadminurl = lv_url.
+      ENDIF.
+      <link>-articleadmintext = 'Artikelverwaltung öffnen'.
+    ENDLOOP.
 
     ct_calculated_data = CORRESPONDING #( lt_links ).
   ENDMETHOD.

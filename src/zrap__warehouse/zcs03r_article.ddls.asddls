@@ -7,6 +7,8 @@ define root view entity ZCS03R_ARTICLE
 
   composition [0..*] of ZCS03R_ART_PRICE  as _PriceScales
 
+  composition [0..*] of ZCS03R_ART_DOC    as _Documents
+
 {
   key itemid                as Itemid,
       itemdescription       as Itemdescription,
@@ -18,5 +20,6 @@ define root view entity ZCS03R_ARTICLE
       @Semantics.systemDateTime.lastChangedAt: true
       last_changed_at       as LastChangedAt,
       _Images,
-      _PriceScales
+      _PriceScales,
+      _Documents
 }

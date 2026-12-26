@@ -9,12 +9,20 @@
 annotate view ZC_CS03R_ARTICLE with
 {
   @UI.facet: [
+    { id: 'ArticleStockHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'ArticleStockHeader', position: 10 },
+    { id: 'BremenStockHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'BremenStockHeader', position: 20 },
+    { id: 'HamburgStockHeader', purpose: #HEADER, type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'HamburgStockHeader', position: 30 },
     { id: 'General', type: #IDENTIFICATION_REFERENCE,
       label: 'Artikelstammdaten', position: 10 },
     { id: 'Images', type: #LINEITEM_REFERENCE,
       label: 'Artikelbilder', targetElement: '_Images', position: 20 },
     { id: 'PriceScales', type: #LINEITEM_REFERENCE,
-      label: 'Preisstaffeln', targetElement: '_PriceScales', position: 30 }
+      label: 'Preisstaffeln', targetElement: '_PriceScales', position: 30 },
+    { id: 'ArticleDocuments', type: #LINEITEM_REFERENCE,
+      label: 'Dokumente', targetElement: '_Documents', position: 40 }
   ]
   @EndUserText.label: 'Artikelnummer'
   @UI.lineItem: [ { position: 20 } ]
@@ -32,6 +40,8 @@ annotate view ZC_CS03R_ARTICLE with
   Itemdescription;
 
   @EndUserText.label: 'Bestand'
+  @UI.dataPoint: { qualifier: 'ArticleStockHeader', title: 'Gesamtbestand',
+    criticality: 'StockCriticality' }
   @UI.lineItem: [ { position: 40, importance: #HIGH,
     criticality: 'StockCriticality', criticalityRepresentation: #WITH_ICON } ]
   TotalStock;
@@ -40,11 +50,31 @@ annotate view ZC_CS03R_ARTICLE with
   @UI.lineItem: [ { position: 50, importance: #HIGH } ]
   StockWarehouses;
 
+  @EndUserText.label: 'Bestand je Lager'
+  @UI.identification: [ { position: 40 } ]
+  StockByWarehouse;
+
   @UI.hidden: true
   StockUnit;
 
   @UI.hidden: true
   StockCriticality;
+
+  @EndUserText.label: 'Bremen (HB01)'
+  @UI.dataPoint: { qualifier: 'BremenStockHeader', title: 'Bremen (HB01)',
+    criticality: 'BremenCriticality' }
+  BremenStock;
+
+  @EndUserText.label: 'Hamburg (HH01)'
+  @UI.dataPoint: { qualifier: 'HamburgStockHeader', title: 'Hamburg (HH01)',
+    criticality: 'HamburgCriticality' }
+  HamburgStock;
+
+  @UI.hidden: true
+  BremenCriticality;
+
+  @UI.hidden: true
+  HamburgCriticality;
 
   @EndUserText.label: 'Produktbild'
   @UI.lineItem: [ { position: 10 } ]
@@ -52,8 +82,10 @@ annotate view ZC_CS03R_ARTICLE with
 
   @UI.hidden: true
   ImageUuid;
+
   @UI.hidden: true
   LocalLastChangedAt;
+
   @UI.hidden: true
   LastChangedAt;
 }

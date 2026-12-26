@@ -79,6 +79,18 @@ annotate view ZC_CS03R_ORDERITEMS with
   @UI.hidden: true
   WarehousePreviewUrl;
 
+  @UI.identification: [ {
+    position: 58,
+    label: 'Artikelverwaltung',
+    type: #WITH_URL,
+    url: 'ArticleAdminUrl'
+  } ]
+  ArticleAdminText;
+
+  @UI.hidden: true
+  ArticleAdminUrl;
+  
+  
   @EndUserText.label: 'Menge'
   @UI.identification: [{ position: 60, label: 'Menge' }]
   @UI.lineItem: [{ position: 60, label: 'Menge' }]

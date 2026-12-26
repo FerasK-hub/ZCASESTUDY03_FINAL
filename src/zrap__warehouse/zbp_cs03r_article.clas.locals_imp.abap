@@ -1,3 +1,66 @@
+CLASS lhc_articledocument DEFINITION INHERITING FROM cl_abap_behavior_handler.
+
+  PRIVATE SECTION.
+
+    METHODS validateDocumentPdf FOR VALIDATE ON SAVE
+      keys FOR ArticleDocument~validateDocumentPdf.
+
+ENDCLASS.
+
+CLASS lhc_articledocument IMPLEMENTATION.
+
+
+   METHOD validateDocumentPdf.
+    CONSTANTS lc_pdf_header TYPE x LENGTH 5 VALUE '255044462D'.
+    CONSTANTS lc_max_pdf_bytes TYPE i VALUE 10485760.
+
+    READ ENTITIES OF zcs03r_article IN LOCAL MODE
+      ENTITY ArticleDocument
+        FIELDS ( Itemid DocumentData MimeType FileName )
+        WITH CORRESPONDING #( keys )
+        RESULT DATA(lt_documents).
+
+    LOOP AT lt_documents INTO DATA(ls_document).
+      DATA ls_message LIKE LINE OF reported-ArticleDocument.
+      CLEAR ls_message.
+      ls_message-%tky = ls_document-%tky.
+      ls_message-%path-Article-Itemid = ls_document-Itemid.
+      ls_message-%path-Article-%is_draft = ls_document-%is_draft.
+      ls_message-%state_area = 'PDF_CHECK'.
+      APPEND ls_message TO reported-ArticleDocument.
+
+      DATA(lv_size) = xstrlen( ls_document-DocumentData ).
+      DATA lv_error TYPE string.
+      CLEAR lv_error.
+
+      IF lv_size = 0 OR ls_document-FileName IS INITIAL.
+        lv_error = 'Bitte eine PDF-Datei hochladen.'.
+      ELSEIF to_lower( ls_document-MimeType ) <> 'application/pdf'.
+        lv_error = 'Es sind ausschließlich PDF-Dateien erlaubt.'.
+      ELSEIF lv_size > lc_max_pdf_bytes.
+        lv_error = 'Die PDF-Datei darf höchstens 10 MiB groß sein.'.
+      ELSEIF lv_size < 5.
+        lv_error = 'Die Datei enthält keinen gültigen PDF-Header.'.
+      ELSEIF ls_document-DocumentData(5) <> lc_pdf_header.
+        lv_error = 'Die Datei enthält keinen gültigen PDF-Header.'.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %tky = ls_document-%tky )
+          TO failed-ArticleDocument.
+
+        ls_message-%element-DocumentData = if_abap_behv=>mk-on.
+        ls_message-%msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-error
+          text     = lv_error ).
+        APPEND ls_message TO reported-ArticleDocument.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+ENDCLASS.
+
 
 " Neue lokale Klasse im bestehenden Behavior Pool:
 CLASS lhc_PriceScale DEFINITION INHERITING FROM cl_abap_behavior_handler.

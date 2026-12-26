@@ -17,6 +17,7 @@ use etag
   use association _Images { create; with draft; }
 
   use association _PriceScales { create; with draft; }
+  use association _Documents { create; with draft; }
   use function GetDefaultsForPriceScales;
 
 }
@@ -30,6 +31,14 @@ use etag
 }
 
 define behavior for ZC_CS03R_ART_PRICE alias PriceScale
+use etag
+{
+  use update;
+  use delete;
+  use association _Article { with draft; }
+}
+
+define behavior for ZC_CS03R_ART_DOC alias ArticleDocument
 use etag
 {
   use update;

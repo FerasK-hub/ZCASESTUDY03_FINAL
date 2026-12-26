@@ -8,11 +8,13 @@
 }
 define service ZUI_ZCS03R_WH_MASTER_O4
   provider contracts odata_v4_ui {
+  expose ZC_CS03R_ARTICLE      as Articles;
   expose ZC_CS03R_WH_MASTER    as Warehouse;
   expose ZC_CS03R_WH_STOCK     as Stock;
-  expose ZC_CS03R_ARTICLE      as Articles;
   expose ZC_CS03R_ART_UPLOAD   as ArticleImageUploads;
   expose ZCS03VH_ART_WAREHOUSE as ArticleWarehouseValueHelp;
   expose ZC_CS03R_ART_PRICE    as ArticlePriceScales;
   expose ZCS03VH_CURRENCY;
+  expose ZC_CS03R_ART_DOC      as ArticleDocuments;
+  expose ZCS03VH_ART_DOCTYP;
 }

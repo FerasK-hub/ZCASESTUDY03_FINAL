@@ -27,6 +27,8 @@ etag master LocalLastChangedAt
     with draft;
   }
 
+  association _Documents { create; with draft; }
+
 
   draft action Edit;
   draft action Activate;
@@ -35,6 +37,9 @@ etag master LocalLastChangedAt
   draft determine action Prepare
   {
     validation PriceScale~validatePriceScale;
+
+    validation ArticleDocument~validateDocumentPdf;
+
   }
 
   mapping for zcs03_article
@@ -106,4 +111,40 @@ etag dependent by _Article
       MinQuantity = min_quantity;
       UnitPrice   = unit_price;
     }
+}
+
+define behavior for ZCS03R_ART_DOC alias ArticleDocument
+persistent table zcs03_art_doc
+draft table zcs03_d_artdoc
+lock dependent by _Article
+authorization dependent by _Article
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+
+  field ( readonly, numbering : managed ) DocumentUuid;
+  field ( readonly ) Itemid, CreatedBy, CreatedAt, LocalLastChangedAt;
+
+  association _Article { with draft; }
+
+  validation validateDocumentPdf on save
+  {
+    create;
+    field DocumentData, MimeType, FileName;
+  }
+
+  mapping for zcs03_art_doc
+  {
+    DocumentUuid       = document_uuid;
+    Itemid             = itemid;
+    DocumentType       = document_type;
+    Description        = description;
+    FileName           = file_name;
+    MimeType           = mime_type;
+    DocumentData       = document_data;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
 }

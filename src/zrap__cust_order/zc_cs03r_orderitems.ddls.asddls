@@ -131,6 +131,11 @@ define view entity ZC_CS03R_ORDERITEMS
           @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_WH_PREVIEW_LINK'
   virtual WarehousePreviewUrl : abap.char(1024),
 
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ARTICLE_LINK'
+  virtual ArticleAdminText    : abap.char(30),
+
+          @ObjectModel.virtualElementCalculatedBy: 'ABAP:ZCL_CS03_ARTICLE_LINK'
+  virtual ArticleAdminUrl     : abap.char(1024),
 
           _Customer : redirected to ZC_CS03R_CUSTOMERS,
           _Order    : redirected to parent ZC_CS03R_CUSTORDERS,
